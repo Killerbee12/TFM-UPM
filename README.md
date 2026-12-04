@@ -1,95 +1,131 @@
-# TFM: Sistema de Comunicación Digital de Audio en FPGA
+# FPGA Real-Time Digital Audio Processing & Playback System (TFM)
+
+![FPGA](https://img.shields.io/badge/FPGA-AMD%2FXilinx%20Artix--7%20(Nexys%204%20DDR)-ED1C24?style=flat-square)
+![HDL](https://img.shields.io/badge/HDL-VHDL%20%7C%20Verilog%20%7C%20SystemVerilog-2B5797?style=flat-square)
+![EDA](https://img.shields.io/badge/EDA-AMD%20Vivado%20%7C%20ModelSim%20%7C%20ILA-0070C0?style=flat-square)
+![Protocols](https://img.shields.io/badge/Protocols-I2S%20%7C%20I2C%20%7C%20Native%20SD%20%7C%20FAT32%20%7C%20APA102-2E7D32?style=flat-square)
+![Institution](https://img.shields.io/badge/UPM-MUISE%20Master's%20Thesis-1565C0?style=flat-square)
+
+> **Master's Thesis (TFM)** — M.Sc. in Electronic Systems Engineering (*Máster Universitario en Ingeniería de Sistemas Electrónicos — MUISE*)  
+> **Universidad Politécnica de Madrid (UPM)**
+
+Autonomous, processor-free hardware design, RTL synthesis, and physical laboratory characterization of a **real-time digital audio playback and LED control system** implemented entirely in synchronous RTL logic (**VHDL / Verilog**) on an **AMD/Xilinx Artix-7 FPGA (`XC7A100T`, Digilent Nexys 4 DDR)**.
+
 ---
 
-## 📌 Descripción del Proyecto
+## RTL & Multi-Clock Architecture
 
-Diseño, síntesis e integración en hardware de un sistema autónomo de reproducción y control de audio digital (PCM 16-bit @ 48.000 kHz) sobre FPGA. El sistema prescinde de procesadores intermedios en la cadena crítica y genera de forma directa en lógica síncrona:
-* **Controlador I2C maestro (100 kHz):** Inicialización, gestión de modos y configuración del amplificador de audio digital de alta fidelidad **Texas Instruments TAS2110**.
-* **Transmisor serie I2S (48 kHz / 3.072 MHz):** Serialización de audio PCM estricto según la norma de Philips con desfase de 1 ciclo de reloj de bits.
-* **Controlador de almacenamiento masivo SD y FAT32:** Lector en modo SD nativo de 1 bit con cálculo de CRC-7 por hardware (LFSR) y motor de navegación por directorios FAT32 para selección de canciones.
-* **Desacoplo elástico mediante FIFO (16 kB):** Control de flujo por bandera programable (`prog_full` a 15.000 bytes) compensando la asimetría de velocidad entre la tarjeta SD (520.8 kB/s) y el consumo I2S (96.0 kB/s).
-* **Controlador serie de 2 hilos para tira de 16 LEDs APA102:** Generación hardware de reloj (100 kHz) y datos serie con modulación de 5 niveles de intensidad RGB y 5 bits de control global de corriente.
-* **Interfaz de usuario y telemetría:** Display de 7 segmentos multiplexado a 125 Hz para monitorización de valores RGB/brillo y diagnóstico del estado de la FSM de la SD mediante los 16 LEDs de la placa.
+```mermaid
+flowchart LR
+    CLK["Clocking Wizard (clk_wiz_0)\n100 MHz -> 50 MHz (SD) + 12.288 MHz (Audio)"] --> TOP
 
----
+    subgraph TOP["top_system.vhd — Xilinx Artix-7 (Nexys 4 DDR)"]
+        SD["SD Native 1-bit + FAT32 Engine\n(sd_file_reader.v / sd_reader.v / sdcmd_ctrl.v)\nHardware CRC-7 LFSR · 50 MHz Domain"]
+        FIFO["16 kB Dual-Clock Elastic FIFO\n(CDC 50 MHz -> 12.288 MHz)\nprog_full Flow Control"]
+        PLAY["audio_player.vhd\nOn-Demand PCM 16-bit Extractor"]
+        I2S["i2s_transceiver.vhd\nPhilips I2S TX (48 kHz / 3.072 MHz)"]
+        I2C["tas2110_i2c_ctrl.vhd + i2c_master.vhd\n100 kHz Push-Pull I2C Master"]
+        LED["apa102_ctrl.vhd + 7-Seg MUX\n100 kHz 2-Wire RGB + 125 Hz Display"]
+        DBG["Vivado ILA + 16-LED FSM Telemetry\nRuntime SW[11:1] Amp / Clock / Limiter"]
 
-## 📂 Estructura del Repositorio
+        SD -->|"8-bit Stream\n520.8 kB/s"| FIFO
+        FIFO -->|"96.0 kB/s\nSync Read"| PLAY
+        PLAY --> I2S
+        I2C -.->|"amp_is_on\nSync Startup"| SD
+    end
 
-```text
-TFM-UPM/
-├── README.md
-├── Documentacion/
-│   ├── Datasheets de Dispositivos
-│   ├── Planos y Esquemáticos
-│   └── Protocolos/ (Estándares SD, FAT32, I2C)
-└── Practica/
-    ├── Prueba1 / Prueba1_demo_v1.0 (Demo v1.0 - Baseline BRAM)
-    ├── Prueba1_demo_v1.1          (Demo v1.1 - Primera versión con Tarjeta SD)
-    └── Prueba1_demo_v2.0          (Demo v2.0 - Versión final completa)
+    MICROSD["MicroSDXC Card (FAT32)"] <-->|"SD 1-bit\nCLK/CMD/DAT0"| SD
+    I2C -->|"Pmod JB (I2C)"| AMP["TI TAS2110 Class-D Amplifier\n+ 1 W Speaker"]
+    I2S -->|"Pmod JB (BCLK/LRCLK/DOUT)"| AMP
+    LED -->|"Pmod JA (CLK/DATA)"| STRIP["16x APA102 RGB LED Strip"]
 ```
 
 ---
 
-## 📑 Organización de la Carpeta `Documentacion/`
+## Core RTL Subsystems
 
-La carpeta `Documentacion/` centraliza las hojas de características, manuales de usuario y normativas de los protocolos implementados:
-
-### 1. Dispositivos y Placas Hardware
-* **`Datasheet_Amplificador_TAS2110.pdf`:** Hoja de características del amplificador clase D Texas Instruments TAS2110. Define el mapa de registros (Página 0 para TDM/I2S y Página 2 para el generador de tonos senoidales) y los límites de potencia y ganancia analógica ($3.76\text{ V}_{\text{pk}}$).
-* **`Datasheet_LED_APA102.pdf`:** Especificación técnica de los LEDs inteligentes RGB APA102 (formato de trama de 32 bits por píxel: cabecera `"111"`, 5 bits de brillo por DAC de corriente y 24 bits PWM en orden BGR).
-* **`Datasheet_Codec_Audio_ES8388S.pdf`:** Hoja de características del códec de audio Everest Semiconductor ES8388S para consultas de compatibilidad de audio analógico/digital.
-* **`Manual_Usuario_Placa_SiWG917_UG590.pdf`:** Guía de usuario de la placa de desarrollo del SoC Silicon Labs SiWG917 (referencia para futuras fases de interconexión con microcontrolador).
-* **`Esquematicos_Prototipo_FKR917XB_A0.pdf`:** Planos de conexionado y ruteo hardware de la PCB prototipo.
-* **`Prototipo de Sonido y LEDs- V1.pptx`:** Presentación técnica con los bloques de diseño conceptual del prototipo.
-* **`fkr917X_example.ino`:** Firmware de prueba para el microcontrolador SiWG917.
-
-### 2. Subcarpeta `Documentacion/Protocolos/`
-* **`Estandar_SD_Physical_Layer.pdf` & `Estandar_SD_Physical_Layer_Extended.pdf`:** Especificación oficial de la SD Association (Part 1 Physical Layer). Detalla la máquina de estados de inicialización (`CMD0`, `CMD8`, `ACMD41`, `CMD2`, `CMD3`, `CMD7`, `CMD16`, `CMD17`) y la estructura de la trama de comando de 52 bits.
-* **`Manual_SanDisk_SD_Card_OEM.pdf`:** Manual OEM de la familia de tarjetas SanDisk SD/microSD (tiempos de acceso, comandos soportados y arquitectura interna de memoria NAND Flash y FTL).
-* **`Microsoft Extensible Firmware Initiative FAT32 File System Specification.doc`:** Especificación normativa oficial de Microsoft sobre la estructura del sector de arranque (DBR/BPB), la tabla de asignación de clústeres (FAT) y las entradas de directorio de 32 bytes (SFN 8.3).
-* **`Especificacion_I2C_NXP_UM10204.pdf`:** Manual de usuario del bus $I^2C$ (NXP UM10204). Especificación de tiempos de subida/bajada, condiciones de START/STOP y tiempo de bus libre ($t_{\text{BUF}} \ge 4.7\text{ }\mu\text{s}$).
-* **`Reducing-SSD-Read-Latency-by-Optimizing-Read-Retry_asplos21.pdf`:** Artículo técnico sobre optimización de latencias de lectura en memorias Flash de estado sólido.
+* **Native 1-Bit SD & Hardware FAT32 Engine (`sd_file_reader.v`, `sd_reader.v`, `sdcmd_ctrl.v`):** Full RTL parsing of MBR, DBR/BPB, root directory, and FAT32 cluster chains with hardware **CRC-7 (LFSR)** generation, supporting dynamic push-button track switching (`CHILL.WAV`, `BIANCHE.WAV`, `STARWARS.WAV`).
+* **Dual-Clock Elastic FIFO (`16 kB`, CDC):** Bridges the `50 MHz` SD read domain (`520.8 kB/s`) and the `12.288 MHz` audio domain (`96.0 kB/s`) using programmable full (`prog_full` at `15,000 bytes`) flow control and synchronous purge (`fifo_srst`) on track switch.
+* **Philips-Compliant I2S Transmitter (`i2s_transceiver.vhd`, `audio_player.vhd`):** Deterministic PCM 16-bit audio serialization (`LRCLK` selectable via `SW[7:6]`: `24/48/96/192 kHz`; `BCLK` via `SW[10:8]`: `3.072–24.576 MHz`) with automatic digital silence injection during FIFO underflow or purge.
+* **I2C Master & TI TAS2110 Amplifier Controller (`tas2110_i2c_ctrl.vhd`, `i2c_master.vhd`):** Configures register pages (`Page 0` TDM/I2S, `Page 2` sine test generator), runtime analog gain (`SW[5:1]`, `AMP_LEVEL` `01h–14h`), and VBAT tracking limiter (`SW[11]`, `LIMB_EN`), synchronizing audio playback startup (`amp_is_on`) with amplifier power-up.
+* **APA102 RGB LED Controller & User Interface (`apa102_ctrl.vhd`):** 4-state FSM generating a `100 kHz` 2-wire serial stream (576-bit frames for 16 LEDs in BGR + 5-bit current brightness), paired with a `125 Hz` multiplexed 8-digit 7-segment display and 16-LED real-time SD/FIFO telemetry.
 
 ---
 
-## 🛠️ Evolución y Demos en la Carpeta `Practica/`
+## Hardware Characterization & Lab Validation
 
-El desarrollo en Vivado se divide en tres fases funcionales progresivas:
+All critical electrical interfaces were verified physically using **Vivado ILA** and a **Hanmatek DOS1102 digital oscilloscope (`110 MHz`, `1 GSa/s`)**. The complete analytical derivation and lab report is available in **[`informe_caracterizacion_i2c_audio_tas2110.md`](informe_caracterizacion_i2c_audio_tas2110.md)**:
 
-### 1. `Prueba1` / `Prueba1_demo_v1.0` (Demo v1.0 — Baseline)
-* **Audio en Memoria Embebida (BRAM ROM):** Almacenamiento de 160.000 muestras de 24 bits PCM estéreo en memoria de bloque interna (`blk_mem_gen_0`, archivo `Ludovico.coe`, duración $\approx 3.33\text{ s}$ en bucle).
-* **Control I2C del TAS2110:** Implementación de dos secuencias de configuración en el amplificador:
-  1. Activación del sintetizador de tono senoidal interno a 1 kHz (-24 dBFS) en Página 2.
-  2. Configuración en Página 0 para streaming I2S básico.
-* **Transmisor serie dedicado para LEDs APA102 (`apa102_ctrl.vhd`):** FSM de 4 estados con divisor a 100 kHz que genera directamente el reloj y serializa la trama de 576 bits (Start Frame, 16 palabras de LED en formato BGR y End Frame).
-* **Display 7 Segmentos Multiplexado:** Barrido continuo a 125 Hz de 8 dígitos hexadecimales ($[R_{\text{hi}}R_{\text{lo}} \mid G_{\text{hi}}G_{\text{lo}} \mid B_{\text{hi}}B_{\text{lo}} \mid Br_{\text{hi}}Br_{\text{lo}}]$) con puntero activo en el punto decimal.
-* **Herramientas:** Incluye el script en Python `wav_to_coe.py` para conversión y formateo de archivos WAV a ficheros COE de Vivado.
-
-### 2. `Prueba1_demo_v1.1` (Demo v1.1 — Migración a Tarjeta SD)
-* **Superación del límite de BRAM:** Sustitución de la ROM interna por un lector de tarjetas SD externas en modo nativo de 1 bit (`sd_reader.v`).
-* **Memoria intermedia FIFO:** Inclusión de una FIFO dual-clock de 16 kB para desacoplar el flujo de lectura de la tarjeta SD del reloj de audio.
-* **Sincronización de encendido:** Enlace de arranque sincronizado para que el streaming de audio comience únicamente tras la confirmación de encendido por I2C del amplificador (`amp_is_on` coordinado con `sd_rstn`).
-* **Optimización de ganancia:** Ajuste del registro `PB_CFG1` (`0x0302`) a $3.76\text{ V}_{\text{pk}}$ ($8.5\text{ dBV}$) para evitar disparos por sobrecorriente en el conector PMOD.
-
-### 3. `Prueba1_demo_v2.0` (Demo v2.0 — Versión Final Integral)
-* **Motor FAT32 Completo (`sd_file_reader.v`):** Navegación por MBR, DBR, directorio raíz y tabla FAT32. Permite conmutar dinámicamente de pista sonora (`CHILL.WAV`, `BIANCHE.WAV`, `STARWARS.WAV`) mediante pulsador.
-* **Resolución de Bugs Críticos:**
-  1. *Corrupción de sector raíz:* Congelación permanente de `root_dir_cluster` y `root_dir_sector_fat32` en registros independientes para evitar su sobreescritura por datos PCM de audio.
-  2. *Interbloqueo (Deadlock) en cambio de canción:* Comprobación en tiempo real de la señal `~rbusy` de la SD, permitiendo saltos inmediatos al directorio raíz cuando la FIFO está llena ($96\%$ del tiempo) sin quedar esperando un `read_done` que nunca llegaría.
-  3. *Compatibilidad SFN de 8 caracteres y atributos:* Corrección de colisión de asignaciones en el byte 8 para nombres de 8 caracteres y filtrado universal de atributos excluyendo solo directorios y etiquetas de volumen.
-* **Extractor PCM a demanda (`audio_player.vhd`):** Extracción síncrona de 2 bytes por flanco de subida de `LRCLK` (96 kB/s) e inyección de silencio digital continuo ante subdesbordamiento, fin de pista o purga de FIFO.
-* **Telemetría Completa:** Mapeo de los 16 LEDs de la FPGA con diagnóstico de tipo de tarjeta (`SDHCv2`), detección de archivo, estado de la FIFO (`prog_full` / `empty`) y modulación PWM natural del estado de la FSM de la SD.
+| Bench Test | Objective & Key Result | Evidence Folder |
+| :--- | :--- | :--- |
+| **Test 1 — I2C Signal Integrity (`SCL`)** | Analytically proved Artix-7 internal pull-up failure (`t_r ≈ 1.19 µs > 1 µs` UM10204 limit) and verified safe single-master Push-Pull operation (`t_r = 36 ns` at `100 kHz`). | `Capturas-Osciloscopio/Prueba_1_I2C/` |
+| **Test 2 — TAS2110 BTL Power Stage & Limiter** | Pseudo-differential BTL measurement across `AMP_LEVEL` `01h–14h` (`3.76 Vpk` to `11.23 Vpk`) with/without VBAT Tracking Limiter; verified `10.20 V` Class-H Boost rail and optimal `01h` (`3.76 Vpk`) setting preventing speaker distortion and `140 °C` OTE trips. | `Capturas-Osciloscopio/Prueba_2_EtapaPotencia/` |
+| **Test 4 — I2S Bit Clock (`BCLK`)** | Oscilloscope verification of `BCLK` frequency scaling and waveform integrity across switch configurations. | `Capturas-Osciloscopio/Prueba_4_I2S_BCLK/` |
 
 ---
 
-## 💻 Requisitos y Herramientas
+## Quick Navigation Guide (Where to Find Everything)
 
-* **Hardware:**
-  * Placa FPGA Digilent Nexys 4 DDR (Xilinx Artix-7).
-  * Tarjeta de memoria SanDisk Ultra 128 GB MicroSDXC (formateada a FAT32 con sectores de 512 bytes).
-  * Módulo amplificador de audio digital Texas Instruments TAS2110 (conectado a PMOD JB).
-  * Tira de 16 LEDs RGB APA102 (conectada a PMOD JA).
-  * Altavoz / transductor electroacústico de $4\,\Omega$ o $8\,\Omega$.
-* **Software:**
-  * AMD Vivado Design Suite 2024.x / 2025.x (Síntesis, Implementación, Generación de Bitstream e ILA/VIO).
-  * Python 3.x (para utilidades de procesamiento de audio en `wav_to_coe.py`).
+Use this table to jump straight to the exact source files, reports, or captures you need:
+
+| If you want to inspect... | Go directly to... | Key Files |
+| :--- | :--- | :--- |
+| **Latest Complete RTL Source Code (v2.1.1)** | `Practica/Prueba1_demo_v2.1.1/Prueba1_demo_v2.1.1.srcs/sources_1/new/` | `top_system.vhd`, `audio_player.vhd`, `i2s_transceiver.vhd`, `tas2110_i2c_ctrl.vhd`, `i2c_master.vhd`, `sd_file_reader.v`, `sd_reader.v`, `sdcmd_ctrl.v`, `apa102_ctrl.vhd` |
+| **FPGA Pinout & Constraints (`.xdc`)** | `Practica/Prueba1_demo_v2.1.1/Prueba1_demo_v2.1.1.srcs/constrs_1/new/` | `Nexys4DDR.xdc` |
+| **Experimental Lab Report (I2C + Power Stage)** | Repository root | [`informe_caracterizacion_i2c_audio_tas2110.md`](informe_caracterizacion_i2c_audio_tas2110.md) |
+| **Oscilloscope Captures (`.bmp`)** | `Capturas-Osciloscopio/` | `Prueba_1_I2C/`, `Prueba_2_EtapaPotencia/` (`Con_limitador` / `Sin_limitador`), `Prueba_4_I2S_BCLK/` |
+| **WAV-to-COE Python Utility (BRAM Baseline)** | `Practica/Prueba1/` | `wav_to_coe.py`, `Ludovico-Einaudi-Nuvole-Bianche.coe` |
+| **Device Datasheets & Protocol Standards** | `Documentacion/` & `Documentacion/Protocolos/` | `Datasheet_Amplificador_TAS2110.pdf`, `ds181_Artix_7_Data_Sheet.pdf`, `nexys4ddr_rm.pdf`, `Especificacion_I2C_NXP_UM10204.pdf`, `Especificacion_I2S_NXP_UM11732.pdf`, SD Physical Layer & FAT32 specs |
+
+---
+
+## Incremental Development Milestones (`Practica/`)
+
+1. **`Prueba1` / `Prueba1_demo_v1.0` (BRAM Baseline):** 160,000-sample 24-bit PCM audio stored in internal Artix-7 BRAM (`blk_mem_gen_0`), initial I2C TAS2110 bring-up (1 kHz internal sine tone + I2S mode), `apa102_ctrl.vhd`, 7-segment display, and `wav_to_coe.py`.
+2. **`Prueba1_demo_v1.1` (MicroSD Migration):** Replaced internal BRAM ROM with native 1-bit SD reader (`sd_reader.v`), added `16 kB` dual-clock FIFO, synchronized amplifier power-up (`amp_is_on` ↔ `sd_rstn`), and tuned `PB_CFG1` to `3.76 Vpk`.
+3. **`Prueba1_demo_v2.0` (Full FAT32 Multi-Track Player):** Added complete FAT32 engine (`sd_file_reader.v`) and resolved three critical hardware bugs: root-sector register corruption, track-switch deadlock (`~rbusy` check when FIFO is 96% full), and 8-char SFN / attribute filtering.
+4. **`Prueba1_demo_v2.1` & `Prueba1_demo_v2.1.1` (Final Hardware Characterization Release):** Added dynamic board-switch controls (`sw_amp`, `sw_lrclk`, `sw_bclk`, `sw_lim`) to characterize I2C signal integrity, BCLK scaling, and TAS2110 BTL power/limiter behavior in laboratory tests.
+
+---
+
+## Repository Structure
+
+```text
+TFM-UPM/
+├── README.md
+├── informe_caracterizacion_i2c_audio_tas2110.md   # Full lab characterization report (I2C SCL + TAS2110 BTL)
+├── Capturas-Osciloscopio/                         # Raw oscilloscope captures (.bmp)
+│   ├── Prueba_1_I2C/                              # Open-drain vs. Push-Pull (100 kHz / 400 kHz)
+│   ├── Prueba_2_EtapaPotencia/                    # TAS2110 output sweeps (Con_limitador / Sin_limitador)
+│   └── Prueba_4_I2S_BCLK/                         # I2S BCLK waveform captures
+├── Documentacion/                                 # Datasheets (Artix-7, Nexys 4 DDR, TAS2110, APA102, ES8388S)
+│   └── Protocolos/                                # Official NXP I2C/I2S, SD Physical Layer & FAT32 specs
+└── Practica/                                      # Progressive AMD Vivado projects
+    ├── Prueba1/                                   # BRAM baseline + wav_to_coe.py
+    ├── Prueba1_demo_v1.0/                         # Demo v1.0 (BRAM + I2C + APA102)
+    ├── Prueba1_demo_v1.1/                         # Demo v1.1 (SD 1-bit + 16 kB Dual-Clock FIFO)
+    ├── Prueba1_demo_v2.0/                         # Demo v2.0 (FAT32 multi-track + deadlock fixes)
+    ├── Prueba1_demo_v2.1/                         # Demo v2.1 (Runtime switches + lab characterization)
+    └── Prueba1_demo_v2.1.1/                       # Latest Vivado project (.xpr, RTL sources & Nexys4DDR.xdc)
+```
+
+---
+
+## How to Build & Run (AMD Vivado)
+
+### Hardware Setup
+* **Board:** Digilent **Nexys 4 DDR** (Xilinx Artix-7 `XC7A100T-1CSG324C`).
+* **Storage:** FAT32-formatted MicroSD/MicroSDXC card (512-byte sectors) containing 16-bit PCM `.WAV` tracks (`CHILL.WAV`, `BIANCHE.WAV`, `STARWARS.WAV`).
+* **Peripherals:** **TI TAS2110** Class-D amplifier module on **Pmod JB** (driving a `4 Ω` / `8 Ω` speaker) + **16× APA102** RGB LED strip on **Pmod JA**.
+
+### Synthesis & Programming Steps
+1. Open `Practica/Prueba1_demo_v2.1.1/Prueba1_demo_v2.1.1.xpr` in **AMD Vivado Design Suite 2024.x / 2025.x**.
+2. Review RTL hierarchy starting from `top_system.vhd` and pin mappings in `Nexys4DDR.xdc`.
+3. Run **Run Synthesis → Run Implementation → Generate Bitstream**.
+4. Program the Nexys 4 DDR via **Hardware Manager** (optionally inspect internal buses and FIFO flags live via **Vivado ILA**).
+
+---
+
+## Author
+
+* **Nizar El Azeouzi Amine** — M.Sc. in Electronic Systems Engineering (MUISE), Universidad Politécnica de Madrid (UPM).

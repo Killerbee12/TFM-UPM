@@ -495,3 +495,24 @@ dismissDialog("Save Design"); // bk (Save Design Progress)
 // TclEventType: DG_GRAPH_GENERATED
 // Elapsed Time for: 'PAResourceItoN.MsgLongTask_MESSAGE_LONG_TASK/L.f': 02h:19m:15s
 // Elapsed Time for: 'PAResourceItoN.MsgLongTask_MESSAGE_LONG_TASK/L.f': 02h:19m:17s
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 96 MB. Current time: 11/12/26, 8:09:46 AM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 96 MB. Current time: 11/12/26, 8:39:47 AM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 96 MB. Current time: 11/12/26, 9:09:47 AM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 93 MB. Current time: 11/12/26, 9:39:48 AM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 93 MB. Current time: 11/12/26, 10:09:48 AM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 93 MB. Current time: 11/12/26, 10:39:49 AM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 93 MB. Current time: 11/12/26, 11:09:50 AM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 93 MB. Current time: 11/12/26, 11:39:50 AM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 93 MB. Current time: 11/12/26, 12:09:51 PM CET
+// WARNING: HSwingWorker (Update Runs Swing Worker) is taking 1598 ms. Increasing delay to 3000 ms.
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 93 MB. Current time: 11/12/26, 12:39:52 PM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 93 MB. Current time: 11/12/26, 1:09:53 PM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 94 MB. Current time: 11/12/26, 1:39:53 PM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 94 MB. Current time: 11/12/26, 2:09:53 PM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 94 MB. Current time: 11/12/26, 2:39:54 PM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 92 MB. Current time: 11/12/26, 3:09:54 PM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 94 MB. Current time: 11/12/26, 3:39:55 PM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 93 MB. Current time: 11/12/26, 4:09:55 PM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 94 MB. Current time: 11/12/26, 4:39:56 PM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 93 MB. Current time: 11/12/26, 5:09:56 PM CET
+// HMemoryUtils.trashcanNow. Engine heap size: 1,322 MB. GUI used memory: 93 MB. Current time: 11/12/26, 5:39:57 PM CET
