@@ -281,16 +281,26 @@ En \texttt{top\_system.vhd}, los interruptores \texttt{SW[10:8]} y \texttt{SW[7:
 
 El bloque \texttt{tas2110\_i2c\_ctrl.vhd} implementa la FSM del bus $I^2C$ (\texttt{IDLE}, \texttt{START\_COND}, \texttt{SEND\_BIT}, \texttt{CHECK\_ACK}, \texttt{STOP\_COND}, \texttt{NEXT\_REG}, \texttt{DELAY}, \texttt{POWER\_WAIT}) para programar el TAS2110~\cite{ti_tas2110_datasheet} en la dirección \texttt{0x4C} (\texttt{SLAVE\_ADDR = 0x98} en escritura).
 
-En las primeras versiones se trabajó a $100\text{ kHz}$ ($T = 10\,\mu\text{s}$), y en \texttt{v2.1}\slash \texttt{v2.1.1} se pasó a \textit{Fast-Mode} a $400\text{ kHz}$ (\texttt{CLK\_DIV\_MAX = 250} ciclos a $100\text{ MHz}$, $T = 2{,}5\,\mu\text{s}$), respetando los mínimos de UM10204~\cite{nxp_i2c_specification}: $t_{\text{HIGH}} = 1{,}0\,\mu\text{s} \ge 0{,}6\,\mu\text{s}$, $t_{\text{LOW}} = 1{,}5\,\mu\text{s} \ge 1{,}3\,\mu\text{s}$, $t_{\text{HD;STA}} = 1{,}25\,\mu\text{s}$ y $t_{\text{SU;STO}} = 1{,}0\,\mu\text{s}$.
+Cada transacción de escritura consume $29$ ciclos de reloj $I^2C$ (\texttt{START}, 3 bytes con sus bits de \texttt{ACK} y \texttt{STOP}). En las primeras versiones se trabajó a $100\text{ kHz}$ ($T = 10\,\mu\text{s}$), por lo que escribir un registro tardaba $290\,\mu\text{s}$ y la secuencia completa de 24 registros $6{,}96\text{ ms}$ (sin contar la espera de encendido \texttt{POWER\_WAIT}). En \texttt{v2.1}\slash \texttt{v2.1.1} se pasó a \textit{Fast-Mode} a $400\text{ kHz}$ (\texttt{CLK\_DIV\_MAX = 250} ciclos a $100\text{ MHz}$, $T = 2{,}5\,\mu\text{s}$), reduciendo el tiempo de la secuencia de 24 registros a $1{,}74\text{ ms}$ y respetando los mínimos de UM10204~\cite{nxp_i2c_specification}: $t_{\text{HIGH}} = 1{,}0\,\mu\text{s} \ge 0{,}6\,\mu\text{s}$, $t_{\text{LOW}} = 1{,}5\,\mu\text{s} \ge 1{,}3\,\mu\text{s}$, $t_{\text{HD;STA}} = 1{,}25\,\mu\text{s}$ y $t_{\text{SU;STO}} = 1{,}0\,\mu\text{s}$.
 
 \subsection{Uso de \textit{Push-Pull} en el Bus \texorpdfstring{$I^2C$}{I2C}}
-La norma UM10204 especifica drenador abierto (\textit{Open-Drain}) con \textit{pull-ups} externos para soportar varios maestros y \textit{clock stretching}. El problema en la Nexys 4 DDR es que el conector Pmod no lleva resistencias \textit{pull-up} externas de $2{,}2\text{--}4{,}7\text{ k}\Omega$~\cite{ti_slva689a_i2c_pullup}. Si solo se activa el \textit{pull-up} interno de la Artix-7 ($R_{\text{PU}} \approx 20\text{ k}\Omega$~\cite{xilinx_ug471_selectio}) con una capacidad parásita de unos $C_{\text{bus}} \approx 70\text{ pF}$, el tiempo de subida del $30\%$ al $70\%$ sería:
-\begin{equation}
-    t_r = \ln\!\left(\frac{0{,}7}{0{,}3}\right) R_{\text{PU}} C_{\text{bus}} \approx 0{,}8473 \times 20.000\,\Omega \times 70\text{ pF} \approx 1.186\text{ ns}
-\end{equation}
-que supera tanto el límite de $100\text{ kHz}$ ($1.000\text{ ns}$) como el de $400\text{ kHz}$ ($300\text{ ns}$).
+La norma UM10204 define el bus en drenador abierto (\textit{Open-Drain}) con \textit{pull-ups} externos para soportar varios maestros y \textit{clock stretching}. Sin embargo, el conector Pmod de la Nexys 4 DDR no lleva resistencias \textit{pull-up} externas~\cite{ti_slva689a_i2c_pullup}, y al probar el bus en drenador abierto con el \textit{pull-up} interno de la FPGA se comprobó que a $400\text{ kHz}$ no se cumplía el tiempo de subida, impidiendo configurar el TAS2110.
 
-Como en este montaje la FPGA es el único maestro y el pin \texttt{SCL} del TAS2110 es solo de entrada (no hace \textit{clock stretching}), no hay riesgo de contención eléctrica. Por eso \texttt{i2c\_scl} se excita en \textit{Push-Pull} continuo y \texttt{i2c\_sda} se pone en alta impedancia (\texttt{sda\_t = '1'}) únicamente durante el ciclo \texttt{CHECK\_ACK}. Con el driver PMOS y la resistencia serie de $200\,\Omega$ del Pmod, el tiempo de subida baja a $t_r \approx 2{,}2 \times 225\,\Omega \times 70\text{ pF} \approx 34{,}6\text{ ns}$.
+Partiendo de la curva exponencial de carga $RC$, el tiempo de subida normativo del $30\%$ al $70\%$ de $V_{DD}$ viene dado por:
+\begin{equation}
+    t_r = \ln\!\left(\frac{0{,}7}{0{,}3}\right) R_{\text{PU}} C_{\text{bus}} \approx 0{,}8473 \cdot R_{\text{PU}} \cdot C_{\text{bus}}
+\end{equation}
+Según la hoja de características de la Artix-7~\cite{amd_ds181_artix7}, la corriente del \textit{pull-up} interno a $3{,}3\text{ V}$ varía entre $I_{\text{RPU,min}} = 90\,\mu\text{A}$ e $I_{\text{RPU,max}} = 330\,\mu\text{A}$, lo que acota su resistencia equivalente entre:
+\begin{equation}
+    R_{\text{PU,min}} = \frac{3{,}3\text{ V}}{330\,\mu\text{A}} = 10{,}00\text{ k}\Omega, \qquad R_{\text{PU,max}} = \frac{3{,}3\text{ V}}{90\,\mu\text{A}} = 36{,}67\text{ k}\Omega
+\end{equation}
+En el caso peor ($R_{\text{PU,max}} = 36{,}67\text{ k}\Omega$), para no superar el límite de $100\text{ kHz}$ ($t_{r,\max} = 1.000\text{ ns}$), la capacidad total máxima admisible del bus sería:
+\begin{equation}
+    C_{\text{bus,max}} = \frac{1.000\text{ ns}}{0{,}8473 \times 36{,}67\text{ k}\Omega} \approx 32{,}2\text{ pF}
+\end{equation}
+Si se suman únicamente las capacidades fijas conocidas —el pad de la FPGA ($\approx 8\text{ pF}$), el pin del TAS2110 ($\approx 5\text{ pF}$) y la sonda del osciloscopio ($\approx 18\text{ pF}$)— se alcanzan ya $31{,}0\text{ pF}$, dejando un margen residual de solo $1{,}2\text{ pF}$ para las pistas de PCB y cables de interconexión. De hecho, al medir el bus en el osciloscopio a $100\text{ kHz}$ en drenador abierto se obtuvo $t_r = 670\text{ ns}$ (Capítulo 4); despejando la capacidad en la ecuación anterior (con una $R_{\text{PU}}$ típica en torno a $16\text{ k}\Omega$) se deduce una capacidad efectiva real del bus de $C_{\text{bus}} \approx 49{,}4\text{ pF}$, valor que hace inviable cumplir los $300\text{ ns}$ de \textit{Fast-Mode} ($400\text{ kHz}$) sin resistencias externas.
+
+Como en este montaje la FPGA es el único maestro y el pin \texttt{SCL} del TAS2110 es solo de entrada (no realiza \textit{clock stretching}), no existe riesgo de contención eléctrica. Por ello, \texttt{i2c\_scl} se excita en \textit{Push-Pull} continuo y \texttt{i2c\_sda} pasa a alta impedancia (\texttt{sda\_t = '1'}) únicamente durante el ciclo \texttt{CHECK\_ACK}, logrando tiempos de subida medidos de $34\text{--}35\text{ ns}$.
 
 \subsection{Validación Inicial con el Generador de Tonos Interno (1~kHz, Página 2)}
 Antes de meter audio desde BRAM o tarjeta SD, la primera comprobación en laboratorio (Fase 1) consistió en activar el generador de tonos senoidales interno del TAS2110 a $1\text{ kHz}$ ($-24\text{ dB}$) mediante una secuencia de 24 registros:

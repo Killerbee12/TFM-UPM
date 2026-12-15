@@ -6,9 +6,9 @@
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {3.1}{\ignorespaces Interconexión síncrona en cascada de los 16 módulos APA102.}}{22}{figure.caption.20}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces Comparativa de \texttt {SCL} (Pmod JB pin 1) a $100\text { kHz}$ y $400\text { kHz}$ en drenador abierto y \textit {Push-Pull}.}}{27}{figure.caption.23}%
-\contentsline {figure}{\numberline {4.2}{\ignorespaces Capturas diferenciales BTL (\texttt {CH1}: \texttt {OUT+}, \texttt {CH2}: \texttt {OUT-}, \texttt {MATH}: $\text {CH1}-\text {CH2}$, $5\text { V/div}$, $2\text { ms/div}$) en \texttt {0Fh} y \texttt {14h} sin limitador y con el \textit {VBAT Tracking Limiter} activado.}}{29}{figure.caption.25}%
-\contentsline {figure}{\numberline {4.3}{\ignorespaces Capturas de \texttt {LRCLK} (\texttt {CH1}) y \texttt {BCLK} (\texttt {CH2}) para $3{,}072$, $9{,}216$ y $24{,}576\text { MHz}$. En todos los casos \texttt {LRCLK} conmuta en el flanco de bajada de \texttt {BCLK}.}}{30}{figure.caption.27}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Comparativa de \texttt {SCL} (Pmod JB pin 1) a $100\text { kHz}$ y $400\text { kHz}$ en drenador abierto y \textit {Push-Pull}.}}{28}{figure.caption.23}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Capturas diferenciales BTL (\texttt {CH1}: \texttt {OUT+}, \texttt {CH2}: \texttt {OUT-}, \texttt {MATH}: $\text {CH1}-\text {CH2}$, $5\text { V/div}$, $2\text { ms/div}$) en \texttt {0Fh} y \texttt {14h} sin limitador y con el \textit {VBAT Tracking Limiter} activado.}}{30}{figure.caption.25}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Capturas de \texttt {LRCLK} (\texttt {CH1}) y \texttt {BCLK} (\texttt {CH2}) para $3{,}072$, $9{,}216$ y $24{,}576\text { MHz}$. En todos los casos \texttt {LRCLK} conmuta en el flanco de bajada de \texttt {BCLK}.}}{31}{figure.caption.27}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }

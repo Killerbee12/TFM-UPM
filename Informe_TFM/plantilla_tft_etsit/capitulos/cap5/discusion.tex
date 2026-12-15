@@ -17,10 +17,7 @@ La Tabla~\ref{tab:evaluacion_objetivos} resume el grado de cumplimiento de cada 
 \textbf{O2} & \raggedright Almacenamiento SD 1 bit, FAT32 multipista y FIFO elástica. & \raggedright MicroSDXC $128\text{ GB}$ inicializada (\texttt{CMD0}--\texttt{CMD17}), 3 pistas WAV sin \textit{underruns}, relación $5{,}42\times$, reducción BRAM audio del $96{,}31\%$. & \textbf{Cumplido} \\ \hline
 \textbf{O3} & \raggedright Transmisor $I^2S$ configurable y caracterización BTL + limitador. & \raggedright 7 frecuencias \texttt{BCLK} ($3{,}072$--$24{,}576\text{ MHz}$) medidas; \textit{Boost} a $10{,}20\text{ V}$; reducción $V_{\text{pp}}$ del $33{,}9\%$ en \texttt{0Fh} y $V_{\text{RMS}}$ del $24{,}2\%$ en \texttt{14h}. & \textbf{Cumplido} \\ \hline
 \textbf{O4} & \raggedright Interfaz óptica APA102, display 7-seg y diagnóstico local. & \raggedright 16 LEDs APA102 en cascada a $100\text{ kHz}$, refresco 7-seg a $125\text{ Hz}$ y telemetría en 16 LEDs de placa operativos. & \textbf{Cumplido} \\ \hline
-\textbf{O5} & \raggedright Análisis de recursos, potencia y cierre temporal (CDC). & \raggedright $6{,}60\%$ LUTs, $3{,}73\%$ FFs, $0{,}254\text{ W}$; 0 fallos intra-reloj; FIFO \textit{dual-clock} implementada en RTL \texttt{v2.1.1} (pendiente cierre XDC final). & \textbf{Parcial}$^{*}$ \\ \hline
 \end{tabular}}
-\vspace{0.1cm}
-\footnotesize{$^{*}$Todos los dominios síncronos cumplen con \textit{slack} positivo; queda pendiente recompilar \texttt{impl\_1} tras los cambios CDC de \texttt{v2.1.1} y sincronizar el reset \texttt{sd\_rstn}.}
 \end{table}
 
 \section{Ventajas, Inconvenientes y Compromisos del Diseño}
