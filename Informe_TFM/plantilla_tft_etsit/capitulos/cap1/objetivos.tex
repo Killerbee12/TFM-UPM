@@ -1,0 +1,39 @@
+\section{Objetivos del Proyecto}
+
+El objetivo general de este Trabajo Fin de Máster es \textbf{diseñar, implementar en lenguaje de descripción hardware (VHDL\slash Verilog) y caracterizar experimentalmente sobre una FPGA Xilinx Artix-7 un sistema autónomo de reproducción de audio digital y control de señalización óptica, gobernando un amplificador Clase-D TAS2110, una tarjeta microSDXC en formato FAT32 y una tira de 16 LEDs APA102}.
+
+Para alcanzar este objetivo principal y poder verificarlo de forma cuantitativa en laboratorio, se establecen los siguientes \textbf{objetivos específicos}:
+
+\begin{enumerate}
+    \item \textbf{Diseñar e implementar el controlador maestro $I^2C$ y validar su integridad eléctrica:} Sintetizar una FSM en VHDL capaz de configurar los registros del amplificador TAS2110~\cite{ti_tas2110_datasheet} —incluyendo una primera validación de puesta en marcha mediante el generador de tono senoidal interno de $1\text{ kHz}$ en Página 2 para confirmar el enlace $I^2C$, los relojes $I^2S$ y la salida al altavoz, seguida de la configuración operativa de formato de audio, ganancia analógica y limitador \textit{VBAT Tracking Limiter}— y caracterizar en osciloscopio el comportamiento de la línea \texttt{SCL} en modos \textit{Open-Drain} y \textit{Push-Pull} a $100\text{ kHz}$ y $400\text{ kHz}$ frente a la especificación NXP UM10204~\cite{nxp_i2c_specification}.
+    \item \textbf{Desarrollar el subsistema de audio digital $I^2S$ con relojes configurables:} Configurar el gestor de reloj MMCM de la Artix-7 y sintetizar un transmisor $I^2S$~\cite{nxp_i2s_um11732} capaz de generar de forma independiente las frecuencias estándar de muestreo (\texttt{LRCLK} de $24$ a $192\text{ kHz}$) y de bit (\texttt{BCLK} de $3{,}072$ a $24{,}576\text{ MHz}$), verificando su cumplimiento temporal en laboratorio.
+    \item \textbf{Migrar el almacenamiento de audio de BRAM interna a tarjeta microSDXC con FAT32:} Superar la limitación de capacidad de la memoria interna de la FPGA implementando un lector SD en modo nativo de 1 bit~\cite{sd_physical_spec}, un motor hardware del sistema de archivos FAT16\slash FAT32~\cite{microsoft_fat32_spec} con selección multipista y un búfer FIFO de $16\text{ kB}$ de desacoplo entre dominios de reloj, cuantificando el ahorro real de recursos BRAM.
+    \item \textbf{Integrar el control óptico APA102 y la interfaz de telemetría local:} Implementar el transmisor serie síncrono de dos hilos para los 16 LEDs APA102~\cite{worldsemi_apa102_datasheet}, la multiplexación del display de 7 segmentos a $125\text{ Hz}$ y el mapeo de diagnóstico en tiempo real sobre los 16 LEDs de la Nexys 4 DDR.
+    \item \textbf{Caracterizar la etapa de potencia BTL y evaluar el coste hardware del sistema:} Medir de forma diferencial la salida conmutada del TAS2110 sobre el altavoz de $8\text{ }\Omega$ y $1\text{ W}$ en todo el barrido de ganancia (\texttt{AMP\_LEVEL} de \texttt{01h} a \texttt{14h}) con y sin limitador interno, y evaluar la utilización de recursos, potencia estimada y cierre temporal en Vivado.
+\end{enumerate}
+
+\section{Planificación y Evolución Incremental}
+
+El desarrollo se ha estructurado de forma incremental en cinco fases consolidadas en el repositorio del proyecto:
+
+\begin{itemize}
+    \item \textbf{Fase 1 (Puesta en marcha — Generador de tono interno del TAS2110):} Validación inicial del hardware programando por $I^2C$ ($100\text{ kHz}$) los 24 registros de Página 0 y Página 2 del TAS2110 para activar su generador interno de tono senoidal de $1\text{ kHz}$ ($-24\text{ dB}$). Aunque este modo no se emplea en la versión final de reproducción, permitió comprobar de forma aislada que las transacciones $I^2C$, la generación de los relojes $I^2S$ (\texttt{BCLK} y \texttt{LRCLK}) y la salida acústica en el altavoz funcionaban correctamente antes de introducir muestras PCM externas.
+    \item \textbf{Fase 2 (\texttt{Prueba1} — BRAM):} Implementación base con audio PCM en memoria BRAM ROM ($160.000$ muestras, $\approx 3{,}33\text{ s}$, $108{,}5$ bloques BRAM), transmisor $I^2S$ fijo a $48\text{ kHz}$, controlador APA102 y display de 7 segmentos.
+    \item \textbf{Fase 3 (\texttt{Demo v1.0} y \texttt{v1.1} — Migración a MicroSD y FIFO):} Sustitución de la ROM por el lector SD nativo de 1 bit con FIFO de $2\text{ kB}$ (\texttt{v1.0}) ampliada posteriormente a $16\text{ kB}$ (\texttt{v1.1}) y sincronización del arranque SD tras confirmar el encendido del TAS2110 por $I^2C$.
+    \item \textbf{Fase 4 (\texttt{Demo v2.0} — Motor multipista FAT32 y depuración):} Selección dinámica de tres pistas \texttt{.WAV}, purga síncrona de FIFO y resolución de los tres fallos críticos de integración (corrupción de \texttt{root\_cluster}, interbloqueo por ociosidad de la SD y nombres SFN de 8 caracteres).
+    \item \textbf{Fase 5 (\texttt{Demo v2.1} y \texttt{v2.1.1} — Banco de caracterización y CDC):} Reconfiguración del MMCM a $147{,}464\text{ MHz}$ y $49{,}877\text{ MHz}$, actualización del maestro $I^2C$ a \textit{Fast-Mode} ($400\text{ kHz}$, 24 registros con \textit{VBAT Tracking Limiter} en Página 2), matriz de interruptores \texttt{SW[11:1]} para ensayos en laboratorio y migración de la FIFO a doble reloj (\textit{dual-clock} CDC) con sincronizador de doble biestable.
+\end{itemize}
+
+\section{Estructura del Documento}
+
+La memoria se organiza en seis capítulos y dos anexos:
+
+\begin{itemize}
+    \item \textbf{Capítulo 1 (Introducción y objetivos):} Contextualiza el problema, presenta la arquitectura global, define el objetivo general y los objetivos específicos, y resume la evolución incremental del desarrollo.
+    \item \textbf{Capítulo 2 (Estado del arte):} Revisa las tecnologías y componentes clave empleados: familias de FPGAs y la plataforma Xilinx Artix-7 / Digilent Nexys 4 DDR, buses de audio y control ($I^2S$/$I^2C$), el amplificador Clase-D TAS2110, tarjetas microSD con FAT32 y los LEDs APA102 en la placa prototipo.
+    \item \textbf{Capítulo 3 (Materiales y métodos):} Detalla el diseño hardware desarrollado en VHDL y Verilog: dominios de reloj, protocolo SD nativo de 1 bit, recorrido FAT32, análisis de ancho de banda y FIFO, transceptor $I^2S$, controlador maestro $I^2C$ del TAS2110, controlador APA102, resolución de errores críticos y mapa de telemetría.
+    \item \textbf{Capítulo 4 (Experimentos y resultados):} Recoge los resultados objetivos obtenidos en laboratorio (capturas de osciloscopio sobre $I^2C$, etapa de potencia BTL con y sin limitador y relojes $I^2S$) y las métricas de implementación, utilización de recursos, temporización y potencia extraídas de Vivado.
+    \item \textbf{Capítulo 5 (Discusión):} Evalúa los resultados frente a los objetivos planteados, analizando compromisos de diseño (topología \textit{Push-Pull} en $I^2C$, migración BRAM a SD, gestión térmica y acústica del altavoz de $1\text{ W}$, y análisis de cruces de dominios de reloj).
+    \item \textbf{Capítulo 6 (Conclusiones y líneas futuras):} Sintetiza las aportaciones del trabajo y concreta las líneas de continuación sobre el hardware existente (integración con el SoC SiWG917, captura bidireccional con micrófono MEMS y modo SD de 4 bits).
+    \item \textbf{Anexos A y B:} Documentan el análisis de aspectos éticos, económicos, sociales y ambientales (requisitos EUR-ACE\slash ABET) y el presupuesto económico detallado del proyecto.
+\end{itemize}

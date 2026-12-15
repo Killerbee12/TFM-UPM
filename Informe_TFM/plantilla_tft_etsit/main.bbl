@@ -1,0 +1,128 @@
+\begin{thebibliography}{10}
+
+\bibitem{digilent_nexys4ddr_manual}
+{Digilent Inc.}
+\newblock {\em {Nexys 4 DDR FPGA Board Reference Manual}}.
+\newblock Digilent, Inc., April 2016.
+\newblock Hardware Reference for Xilinx Artix-7 XC7A100T-1CSG324C Board and Peripherals.
+
+\bibitem{ti_tas2110_datasheet}
+{Texas Instruments}.
+\newblock {\em {TAS2110 6.1-W Digital-Input Class-D Audio Amplifier With Integrated Algorithms}}.
+\newblock Texas Instruments Inc., December 2020.
+\newblock Technical Reference Datasheet for I2S/TDM Input Audio Power Stage and I2C Control.
+
+\bibitem{worldsemi_apa102_datasheet}
+{Shenzhen Normand Electronic Co., Ltd.}
+\newblock {\em {APA 102-2020-256-8A Two-Line Serial SMD RGB LED Datasheet}}.
+\newblock Shenzhen Normand Electronic Co., Ltd., 2020.
+\newblock Encapsulado 2.0x2.0x0.75 mm, interfaz síncrona DATA/CLK hasta 15 MHz, PWM 20 kHz.
+
+\bibitem{microsoft_fat32_spec}
+{Microsoft Corporation}.
+\newblock {\em {Microsoft Extensible Firmware Initiative FAT32 File System Specification}}.
+\newblock Microsoft Corporation, December 2000.
+\newblock Hardware and Firmware Implementation Specification for FAT12, FAT16, and FAT32 Volumes.
+
+\bibitem{nxp_i2c_specification}
+{NXP Semiconductors}.
+\newblock {\em {$I^2C$-bus Specification and User Manual}}.
+\newblock NXP Semiconductors, April 2014.
+\newblock Standard Specification for Fast-mode (400 kHz) and Standard-mode (100 kHz) Serial Buses.
+
+\bibitem{nxp_i2s_um11732}
+{NXP Semiconductors}.
+\newblock {\em {UM11732: $I^2S$ Bus Specification}}.
+\newblock NXP Semiconductors, February 2022.
+\newblock Reconstrucción oficial de la especificación Philips $I^2S$ de 1986/1996.
+
+\bibitem{xilinx_ug908_vivado}
+{AMD Xilinx}.
+\newblock {\em {Vivado Design Suite User Guide: Programming and Debugging}}.
+\newblock Advanced Micro Devices, Inc. (AMD), 2022.
+\newblock Guidance for In-System Hardware Debugging, Logic Analyzer (ILA) and VIO Core Deployment.
+
+\bibitem{sd_physical_spec}
+{SD Association}.
+\newblock {\em {SD Specifications Part 1: Physical Layer Simplified Specification}}.
+\newblock SD Card Association, December 2020.
+\newblock Defines SD Protocol, 52-bit Command Frame, CRC-7/CRC-16 and SDHC/SDXC Native 1-bit Bus Timing.
+
+\bibitem{amd_ds181_artix7}
+{AMD Xilinx}.
+\newblock {\em {Artix-7 FPGAs Data Sheet: DC and AC Switching Characteristics}}.
+\newblock Advanced Micro Devices, Inc. (AMD), July 2024.
+\newblock Especificaciones DC/AC, SelectIO LVCMOS33, pull-ups internos, BRAM, DSP48E1 y MMCM.
+
+\bibitem{xilinx_ug471_selectio}
+{AMD Xilinx}.
+\newblock {\em {7 Series FPGAs SelectIO Resources User Guide}}.
+\newblock Advanced Micro Devices, Inc. (AMD), May 2018.
+\newblock Configuración de bancos HR, estándares LVCMOS33, buffers IOBUF y resistencias pull-up internas.
+
+\bibitem{xilinx_ug472_clocking}
+{AMD Xilinx}.
+\newblock {\em {7 Series FPGAs Clocking Resources User Guide}}.
+\newblock Advanced Micro Devices, Inc. (AMD), 2018.
+\newblock Architecture and Jitter Management for Mixed-Mode Clock Managers (MMCM) and PLLs.
+
+\bibitem{ti_slva689a_i2c_pullup}
+Rajan Arora.
+\newblock {\em {I2C Bus Pullup Resistor Calculation}}.
+\newblock Texas Instruments Inc., 2015.
+\newblock Application Note, cálculo de $R_{p,\min}$, $R_{p,\max}$ y tiempo de subida $t_r = 0.8473 R_p C_b$.
+
+\bibitem{sandisk_sd_manual}
+{SanDisk Corporation}.
+\newblock {\em {SanDisk SD Card and MicroSD Card Product Family OEM Manual}}.
+\newblock SanDisk Corporation, Milpitas, CA, 2007.
+\newblock OEM Technical Specifications, Register Mapping (CSD, CID, OCR) and Command Handling.
+
+\bibitem{shin2021_reducing_ssd_latency}
+Seung-Min Shin, Kwang-Il Kim, Dong-Hyun Lee, and Young-Sik Kim.
+\newblock {Reducing SSD Read Latency by Optimizing Read-Retry}.
+\newblock In {\em Proceedings of the 26th ACM International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS)}, pages 101--114. ACM, 2021.
+\newblock Analysis on Flash Memory Read Retry Latency and Controller Pipelining.
+
+\bibitem{esquematicos_prototipo_fkr917}
+{Dpto. Ingenier{\'i}a de Sistemas Electr{\'o}nicos (UPM)}.
+\newblock {\em {Esquema de Conexiones Hardware y Planos de Prototipo: FKR917XB\_A0}}.
+\newblock Universidad Polit{\'e}cnica de Madrid, 2024.
+\newblock Planos de Interconexi{\'o}n de la Placa Prototipo de Audio TAS2110, LEDs APA102 y Cabeceras Pmod.
+
+\bibitem{silabs_siwg917_manual}
+{Silicon Laboratories}.
+\newblock {\em {SiWG917 SoC Reference Manual}}.
+\newblock Silicon Laboratories Inc., 2023.
+\newblock Reference Manual for Ultra-Low Power Wi-Fi and Bluetooth LE Wireless SoC.
+
+\bibitem{silabs_ug590_manual}
+{Silicon Laboratories}.
+\newblock {\em {UG590: SiWG917 Radio Board User's Guide (BRD2708A)}}.
+\newblock Silicon Laboratories Inc., May 2023.
+\newblock Hardware and Pinout Configuration Guide for SiWG917 Development Kit.
+
+\bibitem{philips_i2s_spec}
+{Philips Semiconductors}.
+\newblock {\em {$I^2S$ Bus Specification}}, February 1986.
+\newblock Revised June 1996. Standard Specification for Inter-IC Sound Digital Audio Bus.
+
+\bibitem{iec_60268_5}
+{International Electrotechnical Commission}.
+\newblock {\em {IEC 60268-5: Sound System Equipment -- Part 5: Loudspeakers}}.
+\newblock IEC, 3rd edition, 2003.
+\newblock Definición de potencia eficaz continua y disipación térmica nominal de altavoces.
+
+\bibitem{everest_es8388s_datasheet}
+{Everest Semiconductor}.
+\newblock {\em {ES8388S Low Power Stereo Audio Codec}}.
+\newblock Everest Semiconductor Co., Ltd., 2018.
+\newblock Datasheet for 24-bit Multi-bit Delta-Sigma Stereo Audio DAC and ADC.
+
+\bibitem{aes2_2012}
+{Audio Engineering Society}.
+\newblock {\em {AES2-2012 (r2019): AES Standard Method of Specifying Components of Sound Reinforcement Systems -- Acoustics -- Loudspeaker Components}}.
+\newblock AES, 2012.
+\newblock Caracterización eléctrica y acústica de transductores electrodinámicos.
+
+\end{thebibliography}

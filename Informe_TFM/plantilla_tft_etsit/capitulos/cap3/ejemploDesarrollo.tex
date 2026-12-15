@@ -1,0 +1,430 @@
+\raggedbottom
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+\section{Arquitectura General del Sistema y Dominios de Reloj}
+
+El diseño implementa sobre la FPGA Xilinx Artix-7 (Digilent Nexys 4 DDR~\cite{digilent_nexys4ddr_manual}) un reproductor de audio PCM de $16\text{ bits}$ a $48\text{ kHz}$ y un controlador de señalización LED que funcionan de forma autónoma desde lógica síncrona.
+
+\subsection{Distribución de Dominios de Reloj (Clock Domains)}
+
+El reloj de $100\text{ MHz}$ de la placa (pin \texttt{E3}) entra en un bloque MMCM (\texttt{clk\_wiz\_0}~\cite{xilinx_ug472_clocking}) configurado en la versión final (\texttt{v2.1}\slash \texttt{v2.1.1}) con divisor $D = 6$ y multiplicador $M = 50{,}875$ ($f_{\text{VCO}} = 847{,}917\text{ MHz}$), generando tres dominios de reloj:
+
+\begin{itemize}
+    \item \textbf{Dominio de sistema (\texttt{clk\_100MHz} = $100{,}000\text{ MHz}$):} Mueve el controlador $I^2C$ (\texttt{tas2110\_i2c\_ctrl.vhd}), el bloque de LEDs APA102 (\texttt{apa102\_ctrl.vhd}) y el barrido del display de 7 segmentos.
+    \item \textbf{Dominio SD (\texttt{clk\_sd} = $49{,}877\text{ MHz}$):} Salida \texttt{clk\_out2} del MMCM ($f_{\text{VCO}}/17$, nominalmente $50\text{ MHz}$), que alimenta el lector FAT16/FAT32 (\texttt{sd\_file\_reader.v}), la capa física SD (\texttt{sd\_reader.v}), el cambio de pista y la escritura en la FIFO.
+    \item \textbf{Reloj físico SD (\texttt{sdclk}):} Se divide a partir de \texttt{clk\_sd}. Arranca a $\approx 400\text{ kHz}$ (\texttt{SLOWCLKDIV}) durante la inicialización y sube a $\approx 4{,}16\text{ MHz}$ (\texttt{FASTCLKDIV}, \texttt{CLK\_DIV = "010"}) tras seleccionar la tarjeta con \texttt{CMD7}.
+    \item \textbf{Dominio de audio (\texttt{clk\_audio} = $147{,}464\text{ MHz}$):} Salida \texttt{clk\_out1} del MMCM ($f_{\text{VCO}}/5{,}75$). En las primeras versiones (\texttt{Prueba1} a \texttt{v2.0}) se usó un reloj fijo de $12{,}288\text{ MHz}$ ($f_{\text{BCLK}} = 3{,}072\text{ MHz}$ y $f_{\text{LRCLK}} = 48\text{ kHz}$). Al pasar a \texttt{v2.1} se subió a $147{,}456\text{ MHz}$ nominales ($147{,}46377\text{ MHz}$ reales, $+52{,}7\text{ ppm}$) para poder obtener por división entera las siete frecuencias de \texttt{BCLK} ($3{,}072$ a $24{,}576\text{ MHz}$) y las cuatro de \texttt{LRCLK} ($24$ a $192\text{ kHz}$):
+    \begin{equation}
+        f_{\text{BCLK}} = \frac{f_{\text{clk\_audio}}}{2 \cdot N_{\text{half}}}, \qquad f_{\text{LRCLK}} = \frac{f_{\text{BCLK}}}{K_{\text{dyn}}}
+    \end{equation}
+    con $N_{\text{half}} \in \{24, 16, 12, 8, 6, 4, 3\}$.
+\end{itemize}
+
+\subsection{Conexiones Físicas, Pines XDC y Controles de Placa}
+
+Todos los pines se declaran en \texttt{Nexys4DDR.xdc} como \texttt{LVCMOS33} ($3{,}3\text{ V}$). La Tabla~\ref{tab:pinout_sistema} recoge el mapa completo de conexiones y controles de la versión \texttt{v2.1.1}.
+
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{4pt}
+\caption{Asignación de pines físicos (\texttt{Nexys4DDR.xdc}) e interfaz de control del sistema.}
+\label{tab:pinout_sistema}
+\begin{tabular}{|l|c|l|p{5.8cm}|}
+\hline
+\textbf{Interfaz} & \textbf{Pin FPGA} & \textbf{Puerto VHDL} & \textbf{Función / Observaciones Eléctricas} \\ \hline
+Reloj / Reset & \texttt{E3}, \texttt{C12} & \texttt{clk\_100Mhz\_0}, \texttt{reset\_n\_0} & Oscilador $100\text{ MHz}$ y reset global activo bajo. \\ \hline
+Pmod JA & \texttt{C17}, \texttt{D18} & \texttt{led\_clk\_0}, \texttt{led\_data\_0} & Bus serie $100\text{ kHz}$ hacia tira de 16 LEDs APA102. \\ \hline
+Pmod JB ($I^2C$) & \texttt{D14}, \texttt{F16} & \texttt{i2c\_scl\_0}, \texttt{i2c\_sda\_0} & Bus $I^2C$ $400\text{ kHz}$ (\texttt{PULLUP true}; \texttt{SCL} \textit{Push-Pull}). \\ \hline
+Pmod JB ($I^2S$) & \texttt{G16}, \texttt{H14}, \texttt{E16} & \texttt{i2s\_bclk}, \texttt{lrclk}, \texttt{dout} & Relojes de bit/palabra y datos PCM al TAS2110. \\ \hline
+MicroSD & \texttt{B1}, \texttt{C1}, \texttt{C2}, \texttt{E2} & \texttt{sd\_clk}, \texttt{cmd}, \texttt{dat0}, \texttt{rst} & Modo SD 1 bit; \texttt{sd\_cmd} mediante primitiva \texttt{IOBUF}. \\ \hline
+MicroSD aux. & \texttt{E1}, \texttt{F1}, \texttt{D2} & \texttt{sd\_dat1..3\_0} & Fijados a \texttt{'1'} para forzar modo SD nativo de 1 bit. \\ \hline
+Switches & \texttt{L16..T18} & \texttt{sw\_amp\_0[4:0]} & \texttt{SW[5:1]}: \texttt{AMP\_LEVEL} acotado a \texttt{01h}--\texttt{14h}. \\ \hline
+Switches & \texttt{U18}, \texttt{R13} & \texttt{sw\_lrclk\_0[1:0]} & \texttt{SW[7:6]}: \texttt{LRCLK} ($24, 48, 96, 192\text{ kHz}$). \\ \hline
+Switches & \texttt{T8}, \texttt{U8}, \texttt{R16} & \texttt{sw\_bclk\_0[2:0]} & \texttt{SW[10:8]}: 7 frecuencias de \texttt{BCLK}. \\ \hline
+Switches & \texttt{T13}, \texttt{J15} & \texttt{sw\_lim\_0}, \texttt{sw0\_reset\_0} & \texttt{SW[11]}: \textit{VBAT Limiter}; \texttt{SW[0]}: reset APA102. \\ \hline
+Pulsadores & \texttt{N17}, \texttt{M17} & \texttt{btn\_center}, \texttt{btn\_right} & Arranque $I^2C$ del TAS2110 y cambio de pista. \\ \hline
+Pulsadores & \texttt{P17}, \texttt{M18}, \texttt{P18} & \texttt{btn\_left}, \texttt{up}, \texttt{down} & Selección de canal y ajuste de color/brillo APA102. \\ \hline
+\end{tabular}
+\end{table}
+
+En \texttt{top\_system.vhd} se añadieron dos detalles prácticos de bajo nivel: la línea bidireccional \texttt{sd\_cmd} se instancia explícitamente con la primitiva \texttt{UNISIM.IOBUF} para evitar que la síntesis OOC de Vivado elimine el triestado, y \texttt{sd\_reset <= not reset\_n} corta la alimentación de la tarjeta en cada reset. Además, el lector SD se mantiene en reset hasta que el MMCM engancha y el TAS2110 termina de configurarse (\texttt{sd\_rstn <= pll\_locked and reset\_n and amp\_is\_on\_internal}).
+
+\section{Subsistema de Almacenamiento Masivo en Tarjeta SD}
+
+\subsection{Características del Medio de Almacenamiento y Capa Física Interna}
+Como soporte de almacenamiento masivo secundario se emplea una tarjeta de memoria \textbf{SanDisk Ultra de 128~GB} (formato microSDXC, estándar de velocidad UHS-I Class 10 U1) conectada mediante su adaptador al zócalo integrado en la placa Nexys 4 DDR.
+
+A nivel de silicio, la tarjeta microSD integra internamente una matriz de memoria NAND Flash, un microcontrolador de control y una capa de traducción de memoria intermedia denominada FTL (\textit{Flash Translation Layer}). Físicamente, la memoria Flash organiza sus transistores en páginas de lectura/escritura (típicamente de 4~kB a 16~kB) agrupadas en bloques de borrado de mayor tamaño (de 2~MB a 4~MB). La función principal del microcontrolador y la FTL interna consiste en gestionar el desgaste homogéneo de las celdas (\textit{wear leveling}), la recolección de basura (\textit{garbage collection}) y la reasignación de bloques defectuosos. Hacia el exterior, la FTL abstrae por completo esta complejidad física y expone al host una interfaz lógica lineal basada en sectores de tamaño uniforme de 512 bytes (direccionamiento LBA, \textit{Logical Block Addressing}).
+
+Es fundamental distinguir tres niveles de granularidad en la jerarquía de almacenamiento:
+\begin{enumerate}
+    \item \textbf{Páginas y Bloques NAND (Nivel Físico de Silicio):} Unidades internas de gestión analógica y borrado de carga gobernadas por la FTL.
+    \item \textbf{Sectores LBA de 512 bytes (Nivel de Capa Física SD):} Bloques lógicos direccionables transmitidos a través del bus físico serie.
+    \item \textbf{Clústeres (Nivel de Sistema de Archivos FAT32):} Unidades de asignación lógica formadas por agrupaciones de $2^n$ sectores contiguos definidas durante el formateo del volumen.
+\end{enumerate}
+
+\subsection{Interfaz en Modo SD Nativo de 1 Bit frente a Modo SPI}
+Para la comunicación física con la tarjeta, la arquitectura implementada en la FPGA hace uso del modo SD nativo de 1 bit, empleando los pines dedicados en la placa: reloj (\texttt{sd\_clk}), línea bidireccional de comandos (\texttt{sd\_cmd}) y línea serie de datos (\texttt{sd\_dat0}). 
+
+El uso del modo SD nativo ofrece ventajas sustanciales frente al clásico modo SPI:
+\begin{itemize}
+    \item \textbf{Desacoplo de buses de control y datos:} En modo SPI, tanto los comandos de control como los datos de los bloques comparten la misma línea serie multiplexada en el tiempo. En modo SD nativo, la línea \texttt{sd\_cmd} y la línea \texttt{sd\_dat0} son físicamente independientes.
+    \item \textbf{Concurrencia y mayor ancho de banda:} Mientras la FPGA solicita o recibe la confirmación de un comando por \texttt{sd\_cmd}, la tarjeta puede estar transmitiendo en paralelo el flujo de datos correspondiente a un bloque por \texttt{sd\_dat0}, reduciendo drásticamente las latencias de protocolo.
+\end{itemize}
+
+\subsection{Estructura de la Trama de Comandos (52 bits) y Generación de CRC-7}
+Cada transacción emitida por el módulo \texttt{sdcmd\_ctrl.v} hacia la tarjeta SD se serializa en una trama rígida de 52 bits, cuya distribución se detalla en la Tabla~\ref{tab:trama_comandos_sd}.
+
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{5pt}
+\caption{Estructura de la trama de comando serie de 52 bits en modo SD nativo.}
+\label{tab:trama_comandos_sd}
+\begin{tabular}{|c|c|c|p{7.4cm}|}
+\hline
+\textbf{Campo} & \textbf{Rango Bits} & \textbf{Longitud} & \textbf{Descripción Técnica} \\ \hline
+Margen de guarda & \texttt{[51:48]} & 4 bits & Nivel alto fijo (\texttt{"1111"}) para asegurar margen de reposo. \\ \hline
+Bit de inicio & \texttt{[47]} & 1 bit & Siempre a \texttt{'0'} (\textit{Start bit}). \\ \hline
+Bit de transmisión & \texttt{[46]} & 1 bit & Fijo a \texttt{'1'} (indica transferencia Host $\to$ Tarjeta). \\ \hline
+Índice de comando & \texttt{[45:40]} & 6 bits & Código binario del comando enviado (\texttt{CMD0} a \texttt{CMD63}). \\ \hline
+Argumento & \texttt{[39:8]} & 32 bits & Dirección LBA de sector, máscara de voltaje o valor de RCA. \\ \hline
+Código CRC-7 & \texttt{[7:1]} & 7 bits & Redundancia cíclica calculada sobre los 40 bits precedentes. \\ \hline
+Bit de parada & \texttt{[0]} & 1 bit & Siempre a \texttt{'1'} (\textit{End bit}). \\ \hline
+\end{tabular}
+\end{table}
+
+En tiempo real, los 7 bits de comprobación de errores se computan mediante un registro de desplazamiento con realimentación lineal (LFSR) basado en el polinomio irreducible normalizado:
+\begin{equation}
+    G(x) = x^7 + x^3 + 1
+\end{equation}
+El cálculo se ejecuta bit a bit durante la serialización de los campos de comando y argumento mediante la función combinacional:
+\begin{equation}
+    \text{CalcCrc7}(\text{crc}, \text{inbit}) = \{\text{crc}[5:0], \text{crc}[6] \oplus \text{inbit}\} \oplus \{3\text{'b000}, \text{crc}[6] \oplus \text{inbit}, 3\text{'b000}\}
+\end{equation}
+garantizando que en el ciclo de reloj en que finaliza el argumento, el valor residual coincide exactamente con el CRC-7 exigido por la especificación física.
+
+\subsection{Secuencia de Inicialización de la Tarjeta SD}
+El módulo \texttt{sd\_reader.v} implementa una máquina de estados finitos que ejecuta de manera determinista la secuencia de arranque y negociación de protocolo:
+
+\begin{enumerate}
+    \item \textbf{\texttt{CMD0} (\texttt{GO\_IDLE\_STATE}):} Resetea el circuito interno de la tarjeta y la sitúa en estado \textit{Idle}.
+    \item \textbf{\texttt{CMD8} (\texttt{SEND\_IF\_COND}):} Envía el patrón de prueba \texttt{0x000001AA} para verificar el rango de voltaje operativo ($2.7\text{ V} - 3.6\text{ V}$) y confirmar la compatibilidad con el estándar SD versión 2.0. Si la tarjeta no responde con el eco \texttt{0xAA}, se reintenta hasta confirmar el soporte.
+    \item \textbf{Bucle \texttt{CMD55} + \texttt{ACMD41} (\texttt{SD\_SEND\_OP\_COND}):} El comando \texttt{CMD55} indica a la tarjeta que la siguiente instrucción es un comando específico de aplicación (\texttt{APP\_CMD}). Seguidamente, se emite \texttt{ACMD41} con el argumento \texttt{0x40100000} (activando el bit $HCS=1$, \textit{High Capacity Support}). La FPGA analiza la respuesta leyendo el registro OCR (\textit{Operation Conditions Register}):
+    \begin{itemize}
+        \item Si el bit 31 del OCR es \texttt{'0'}, la tarjeta se encuentra aún ocupada inicializando su silicio interno, por lo que la FSM reintenta cíclicamente el par \texttt{CMD55}+\texttt{ACMD41}.
+        \item Cuando el bit 31 pasa a \texttt{'1'} (tarjeta lista), se evalúa inmediatamente el bit 30 (\textit{Card Capacity Status}, CCS): si vale \texttt{'1'}, la tarjeta se clasifica formalmente como SDHC/SDXC con direccionamiento nativo por bloques de 512 bytes (LBA); si vale \texttt{'0'}, se clasifica como SDv2 estándar con direccionamiento por byte.
+    \end{itemize}
+    \item \textbf{\texttt{CMD2} (\texttt{ALL\_SEND\_CID}):} Solicita el identificador único del fabricante (registro CID), forzando a la tarjeta a transitar al estado de identificación (\textit{Identification State}).
+    \item \textbf{\texttt{CMD3} (\texttt{SEND\_RELATIVE\_ADDR}):} Pide a la tarjeta que publique su dirección relativa (\textit{Relative Card Address}, RCA). La FPGA captura este valor de 16 bits en el registro interno \texttt{rca}.
+    \item \textbf{\texttt{CMD7} (\texttt{SELECT\_CARD}):} Utiliza el RCA capturado para seleccionar la tarjeta. Esta pasa al estado de transferencia (\textit{Transfer State}) y la FPGA conmuta su divisor de reloj al modo de alta velocidad (\texttt{FASTCLKDIV}, $\approx 4.1\text{ MHz}$).
+    \item \textbf{\texttt{CMD16} (\texttt{SET\_BLOCKLEN}):} Fija formalmente la longitud del bloque en 512 bytes (\texttt{0x00000200}).
+    \item \textbf{\texttt{CMD17} (\texttt{READ\_SINGLE\_BLOCK}):} Estado operativo de reposo en el cual la FPGA queda a la espera de peticiones de lectura de sectores individuales.
+\end{enumerate}
+
+\subsection{Lectura Síncrona de Sectores (\texttt{CMD17}) y Vuelco Directo a FIFO}
+Cuando el lector de archivos solicita un sector mediante \texttt{rstart = '1'}, la FSM emite el comando \texttt{CMD17} pasando como argumento la dirección LBA calculada. La recepción de datos en \texttt{sd\_reader.v} se estructura en las siguientes fases:
+\begin{itemize}
+    \item \textbf{Espera de cabecera (\texttt{RWAIT}):} La línea \texttt{sddat0} se mantiene en reposo a nivel alto. La llegada de un bit a \texttt{'0'} marca el inicio del bloque de datos.
+    \item \textbf{Recepción de datos (\texttt{RDURING}):} Cada bit entrante por \texttt{sddat0} se introduce en un registro de desplazamiento de 8 bits (\texttt{outbyte}, MSB primero). Cada 8 pulsos de reloj (\texttt{ridx[2:0] == 3'd7}), la FPGA genera un pulso síncrono \texttt{outen = '1'}, inyectando ese byte recién ensamblado directamente en el puerto de escritura de la memoria FIFO. Este proceso se repite exactamente para los 512 bytes del sector.
+    \item \textbf{Cierre de trama (\texttt{RTAIL}):} Tras los 512 bytes, la FSM absorbe los 16 bits de comprobación CRC-16 del bloque y el bit de parada, regresando al estado de espera (\texttt{RDONE} $\to$ \texttt{CMD17}) para quedar lista ante la siguiente solicitud.
+\end{itemize}
+
+\section{Sistema de Archivos FAT32 y Acceso a Pistas de Audio}
+
+\subsection{Justificación del Formato FAT32 y Audio PCM sin Compresión (WAV)}
+La tarjeta microSD de 128~GB incluía de fábrica el sistema de archivos exFAT. Para el proyecto, la partición fue reformateada expresamente en FAT32 puro mediante sectores de 512 bytes, debido a que FAT32 constituye un estándar abierto, determinista y universalmente soportado en sistemas empotrados y lógica programable.
+Asimismo, los archivos de audio se almacenan sin comprimir en formato PCM (WAV) a 16 bits y 48~kHz. Esta decisión simplifica la arquitectura hardware: al prescindir de algoritmos de descompresión con pérdidas, las muestras binarias leídas del archivo se encadenan de forma directa hacia el transmisor $I^2S$ y la etapa de potencia, ahorrando cientos de bloques lógicos (LUTs) y multiplicadores dedicados (DSPs) en la FPGA.
+\subsection{Estructuras de Datos del Estándar FAT32 de Microsoft}
+El análisis del sistema de archivos implementado en \texttt{sd\_file\_reader.v} se fundamenta en las especificaciones normativas de Microsoft para volúmenes FAT32.
+\subsubsection{Sector de Arranque (DBR) y Bloque de Parámetros del BIOS (BPB)}
+El volumen se localiza a partir del sector inicial de partición definido en el MBR (Sector 0). El sector de arranque del volumen (\textit{DOS Boot Record}, DBR) contiene en sus primeros 90 bytes la estructura BPB detallada en la Tabla~\ref{tab:bpb_fat32}.
+
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{5pt}
+\caption{Campos fundamentales de la estructura BPB en el sector de arranque FAT32.}
+\label{tab:bpb_fat32}
+\begin{tabular}{|l|c|c|p{7.8cm}|}
+\hline
+\textbf{Nombre del Campo} & \textbf{Offset} & \textbf{Tamaño} & \textbf{Descripción y Valor en el Sistema} \\ \hline
+\texttt{BS\_jmpBoot} & 0 & 3 bytes & Instrucción de salto (\texttt{0xEB 0x?? 0x90}). \\ \hline
+\texttt{BS\_OEMName} & 3 & 8 bytes & Identificador del formateador (\texttt{"MSWIN4.1"}). \\ \hline
+\texttt{BPB\_BytsPerSec} & 11 & 2 bytes & Bytes por sector: fijado estrictamente en \textbf{512}. \\ \hline
+\texttt{BPB\_SecPerClus} & 13 & 1 byte & Sectores por clúster (potencia de 2: 8, 16, 32 o 64). \\ \hline
+\texttt{BPB\_RsvdSecCnt} & 14 & 2 bytes & Sectores reservados previos a la primera FAT (típicamente 32). \\ \hline
+\texttt{BPB\_NumFATs} & 16 & 1 byte & Número de tablas FAT redundantes: siempre \textbf{2}. \\ \hline
+\texttt{BPB\_FATSz32} & 36 & 4 bytes & Tamaño de una tabla FAT completa en sectores. \\ \hline
+\texttt{BPB\_RootClus} & 44 & 4 bytes & Clúster inicial del directorio raíz: fijado en \textbf{2}. \\ \hline
+Firma de arranque & 510 & 2 bytes & Marca de validez de sector: fija a \texttt{0x55, 0xAA}. \\ \hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Entrada de Directorio de 32 Bytes (\textit{Directory Entry})}
+El directorio raíz está compuesto por una tabla lineal de entradas de 32 bytes estructuradas conforme a la norma oficial:
+
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{5pt}
+\caption{Estructura de una entrada de directorio de 32 bytes en FAT32.}
+\label{tab:dir_entry_fat32}
+\begin{tabular}{|l|c|c|p{7.5cm}|}
+\hline
+\textbf{Campo} & \textbf{Offset} & \textbf{Tamaño} & \textbf{Función y Uso en el Diseño} \\ \hline
+\texttt{DIR\_Name} & 0 & 11 bytes & Nombre corto (SFN 8.3: 8 caracteres de nombre y 3 de extensión). \\ \hline
+\texttt{DIR\_Attr} & 11 & 1 byte & Atributos de archivo (\texttt{0x20}: Archivo, \texttt{0x10}: Directorio, \texttt{0x08}: Volumen). \\ \hline
+\texttt{DIR\_FstClusHI} & 20 & 2 bytes & Palabra alta del número de clúster inicial del archivo. \\ \hline
+\texttt{DIR\_FstClusLO} & 26 & 2 bytes & Palabra baja del número de clúster inicial del archivo. \\ \hline
+\texttt{DIR\_FileSize} & 28 & 4 bytes & Longitud total del archivo en bytes (DWORD de 32 bits). \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Navegación Lógica y Búsqueda de Pistas en la FPGA}
+El módulo \texttt{sd\_file\_reader.v} ejecuta la localización y lectura encadenada de pistas de audio mediante la siguiente secuencia de estados:
+
+\begin{enumerate}
+    \item \textbf{Lectura de MBR (\texttt{SEARCH\_MBR}):} Lee el sector físico 0 de la tarjeta y extrae la entrada de la partición activa para conocer el sector base del volumen.
+    \item \textbf{Lectura de DBR (\texttt{SEARCH\_DBR}):} Lee el sector base y almacena en registros inmutables los parámetros clave: sectores por clúster (\texttt{cluster\_size}), sectores reservados (\texttt{BPB\_RsvdSecCnt}) y tamaño de la FAT (\texttt{BPB\_FATSz32}). Con estos valores computa el sector del directorio raíz (\texttt{root\_dir\_sector\_fat32}) y el primer sector de datos:
+    \begin{equation}
+        \text{first\_data\_sector\_no} = \text{first\_fat\_sector\_no} + (\text{BPB\_NumFATs} \times \text{BPB\_FATSz32})
+    \end{equation}
+    \item \textbf{Exploración del Directorio Raíz (\texttt{LS\_ROOT\_FAT32}):} Lee las entradas de 32 bytes del clúster 2 buscando la coincidencia del nombre con el archivo predefinido (\texttt{"CHILL.WAV"}, \texttt{"BIANCHE.WAV"} o \texttt{"STARWARS.WAV"}). Al localizarlo, reconstruye el clúster inicial del archivo de 32 bits:
+    \begin{equation}
+        \text{file\_cluster} = \{\text{DIR\_FstClusHI}, \text{DIR\_FstClusLO}\}
+    \end{equation}
+    \item \textbf{Lectura Encadenada y Consulta de Tabla FAT (\texttt{READ\_A\_FILE}):} El archivo se lee sector a sector calculando su dirección física:
+    \begin{equation}
+        \text{read\_sector\_no} = \text{first\_data\_sector\_no} + (\text{cluster\_size} \times \text{curr\_cluster}) + \text{offset}
+    \end{equation}
+    Cuando se leen todos los sectores que componen el clúster activo, la FSM consulta la tabla FAT (\texttt{search\_fat <= '1'}) para extraer el número del siguiente clúster en la lista enlazada, repitiendo el proceso hasta detectar las marcas de fin de archivo (\textit{End of Clusterchain}, \texttt{0x0FFFFFF8}).
+\end{enumerate}
+
+\section{Análisis de Ancho de Banda, Desacoplo de Tasas y FIFO Elástica}
+
+\subsection{Cálculos Formales de Velocidad y Tiempos de Transferencia}
+Para justificar matemáticamente la necesidad y el dimensionamiento de la memoria intermedia, se comparan las tasas de flujo entre la fuente de datos (tarjeta SD) y el sumidero acústico ($I^2S$ y amplificador TAS2110):
+
+\subsubsection{1. Tasa de Consumo de Audio ($I^2S$)}
+El audio se reproduce con una frecuencia de muestreo de $f_s = 48.000\text{ kHz}$ en formato Mono a 16 bits por muestra ($2\text{ bytes/muestra}$):
+\begin{equation}
+    \text{Throughput}_{\text{Audio}} = 48.000\text{ muestras/s} \times 2\text{ bytes/muestra} = 96.000\text{ bytes/s} = \mathbf{96.0\text{ kB/s}}
+\end{equation}
+
+El tiempo exacto de reproducción acústica que proporciona un único sector de 512 bytes es:
+\begin{equation}
+    t_{\text{audio\_sector}} = \frac{512\text{ bytes}}{96.000\text{ bytes/s}} \approx \mathbf{5.333\text{ ms}}
+\end{equation}
+
+\subsubsection{2. Tasa de Entrega de la Tarjeta SD}
+Tras la fase de inicialización, el bus serie de 1 bit de la tarjeta SD opera a una frecuencia de reloj nominal de $f_{\text{SD}} \approx 4.167\text{ MHz}$ ($\approx 4.1\text{ MHz}$):
+\begin{equation}
+    \text{Throughput}_{\text{SD}} = \frac{4.167\text{ Mbit/s}}{8\text{ bits/byte}} \approx \mathbf{520.8\text{ kB/s}}
+\end{equation}
+
+El tiempo que tarda la línea física \texttt{sd\_dat0} en transferir un sector completo de 512 bytes (4096 bits) hacia la FPGA es de:
+\begin{equation}
+    t_{\text{tx\_sector}} = \frac{512 \times 8\text{ bits}}{4.167\text{ MHz}} \approx \mathbf{0.983\text{ ms}} \quad (\approx 0.98\text{ ms})
+\end{equation}
+
+\subsubsection{3. Relación de Velocidades}
+Comparando ambas velocidades de transferencia se obtiene:
+\begin{equation}
+    \text{Ratio} = \frac{\text{Throughput}_{\text{SD}}}{\text{Throughput}_{\text{Audio}}} = \frac{520.8\text{ kB/s}}{96.0\text{ kB/s}} \approx \mathbf{5.42}
+\end{equation}
+
+La tarjeta SD es $5.42$ veces más rápida entregando datos que el amplificador consumiéndolos. Esto demuestra que la fuente puede abastecer con holgura a la etapa de audio en ráfagas cortas.
+
+\subsection{Dinámica de la FIFO Streaming y Control de Flujo (\texttt{prog\_full})}
+Para absorber esta asimetría de velocidades, el sistema integra una memoria FIFO elástica (\texttt{fifo\_generator\_0}) con una profundidad de $16\text{ kB}$ ($16.384\text{ bytes}$).
+
+El control de flujo se implementa mediante la bandera programable de llenado anticipado \texttt{prog\_full}, ajustada a un umbral de $15.000\text{ bytes}$. La mecánica de funcionamiento responde a una política de \textit{streaming} continuo:
+\begin{itemize}
+    \item \textbf{Margen de seguridad anti-desbordamiento:} El umbral de $15.000\text{ bytes}$ deja un resguardo de $1.384\text{ bytes}$ libres antes de la saturación física de la memoria ($16.384\text{ bytes}$). Dado que cada ráfaga de lectura por \texttt{CMD17} transfiere 512 bytes, existe margen garantizado para absorber cualquier bloque en vuelo sin riesgo de pérdida de muestras (\textit{overflow}).
+    \item \textbf{Política Streaming a Demanda:} El sistema no espera a que la FIFO se vacíe por completo para recargar. Mientras \texttt{fifo\_prog\_full = '1'}, la FSM del lector SD permanece en reposo ociosa. En cuanto el consumo de audio hace descender el volumen por debajo de 15.000 bytes (\texttt{prog\_full = '0'}), la FSM lanza inmediatamente la lectura de un nuevo sector con \texttt{CMD17}.
+    \item \textbf{Capacidad de amortiguamiento temporal:} Una FIFO llena de 16~kB retiene un tiempo de audio de:
+    \begin{equation}
+        t_{\text{buffer}} = \frac{16.384\text{ bytes}}{96.000\text{ bytes/s}} \approx \mathbf{170{,}6\text{ ms}}
+    \end{equation}
+    Dado que llenar un sector cuesta $0{,}98\text{ ms}$ y consumirlo requiere $5{,}33\text{ ms}$, la FIFO se encuentra casi llena ($> 96\%$) durante la mayor parte del tiempo, imposibilitando cualquier subdesbordamiento (\textit{underrun}) acústico.
+\end{itemize}
+
+\subsection{Cruce de Dominios de Reloj (CDC) en \texttt{v2.1.1}}
+Hasta la versión \texttt{v2.1}, la FIFO trabajaba con reloj común (\texttt{Common\_Clock\_Block\_RAM}) bajo \texttt{clk\_sd} ($49{,}877\text{ MHz}$), lo que dejaba cruces asíncronos en \texttt{i2s\_lrclk} y en el bus \texttt{audio\_data[23:0]} hacia \texttt{clk\_audio} ($147{,}464\text{ MHz}$). En \texttt{v2.1.1} se cambió \texttt{fifo\_generator\_0} a relojes independientes (\texttt{Independent\_Clocks\_Block\_RAM}), escribiendo con \texttt{clk\_sd} y leyendo directamente en \texttt{clk\_audio}.
+
+Para la señal de silencio y purga (\texttt{mute\_req\_sd <= song\_done\_sig or fifo\_srst\_reg}) se añadió un sincronizador de dos biestables (\texttt{mute\_sync\_ff1} y \texttt{mute\_sync\_ff2}) con atributo \texttt{ASYNC\_REG = "TRUE"}, y se alargó el pulso de purga \texttt{flush\_timer} de 4 a 15 ciclos de \texttt{clk\_sd} ($300\text{ ns}$) para asegurar un reset fiable de la FIFO de doble reloj al cambiar de canción.
+
+\section{Canal de Audio Digital y Modulación \texorpdfstring{$I^2S$}{I2S}}
+
+\subsection{Extractor Síncrono PCM (\texttt{audio\_player.vhd})}
+En \texttt{v2.1.1}, la FSM del extractor (\texttt{IDLE}, \texttt{REQ\_B1}, \texttt{WAIT\_B1}, \texttt{REQ\_B2}, \texttt{WAIT\_B2}) corre en \texttt{clk\_audio} ($147{,}464\text{ MHz}$), en el mismo dominio que \texttt{i2s\_transceiver.vhd}. En cada flanco de subida de \texttt{i2s\_lrclk}, lee dos bytes seguidos de la FIFO (formato \textit{Little-Endian}: LSB primero y MSB después) y alinea los 16 bits a la izquierda en una palabra de 24 bits (\texttt{sample\_reg(15 downto 0) \& "00000000"}). Cuando la FIFO está vacía o \texttt{mute\_sync\_ff2 = '1'} (fin de pista o purga), envía ceros (\texttt{x"000000"}) para mantener activos los relojes sin generar chasquidos en el altavoz.
+
+\subsection{Transmisor \texorpdfstring{$I^2S$}{I2S} Configurable (\texttt{i2s\_transceiver.vhd})}
+El transmisor sigue la norma Philips~\cite{philips_i2s_spec,nxp_i2s_um11732}: canal izquierdo con \texttt{LRCLK = '0'} y derecho con \texttt{LRCLK = '1'} (replicando la misma muestra mono en ambos), actualización de \texttt{sd\_tx} en el flanco de bajada de \texttt{BCLK}, muestreo en el de subida y retardo de 1 ciclo de \texttt{BCLK} tras cambiar \texttt{LRCLK}. Aunque la entrada de recepción se mantiene a cero (\texttt{sd\_rx <= '0'}), los registros \texttt{l\_rx\_shift} y \texttt{r\_rx\_shift} ya están implementados para poder conectar el micrófono MEMS más adelante.
+
+En \texttt{top\_system.vhd}, los interruptores \texttt{SW[10:8]} y \texttt{SW[7:6]} seleccionan los divisores \texttt{mclk\_sclk\_half} y \texttt{ws\_ratio\_dyn} (Tabla~\ref{tab:matriz_i2s}), ajustando $K_{\text{dyn}}$ automáticamente ($2K_{48\text{k}}$ a $24\text{ kHz}$, $K_{48\text{k}}$ a $48\text{ kHz}$, $K_{48\text{k}}/2$ a $96\text{ kHz}$ y $K_{48\text{k}}/4$ a $192\text{ kHz}$) para poder cambiar \texttt{BCLK} sin mover \texttt{LRCLK}.
+
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{4.5pt}
+\caption{Matriz de frecuencias \texttt{BCLK} y \texttt{LRCLK} sintetizables sobre \texttt{clk\_audio} $= 147{,}464\text{ MHz}$.}
+\label{tab:matriz_i2s}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\textbf{\texttt{SW[10:8]}} & \textbf{Cód. Disp.} & \textbf{$N_{\text{half}}$} & \textbf{$f_{\text{BCLK}}$ nominal} & \textbf{$K_{48\text{k}}$} & \textbf{Rango $K_{\text{dyn}}$ ($24\text{--}192\text{ kHz}$)} \\ \hline
+\texttt{000} / \texttt{001} & \texttt{01} & 24 & $3{,}072\text{ MHz}$ & 64 & $128,\ 64,\ 32,\ 16^{*}$ \\ \hline
+\texttt{010} & \texttt{02} & 16 & $4{,}608\text{ MHz}$ & 96 & $192,\ 96,\ 48,\ 24$ \\ \hline
+\texttt{011} & \texttt{03} & 12 & $6{,}144\text{ MHz}$ & 128 & $256,\ 128,\ 64,\ 32$ \\ \hline
+\texttt{100} & \texttt{04} & 8 & $9{,}216\text{ MHz}$ & 192 & $384,\ 192,\ 96,\ 48$ \\ \hline
+\texttt{101} & \texttt{05} & 6 & $12{,}288\text{ MHz}$ & 256 & $512,\ 256,\ 128,\ 64$ \\ \hline
+\texttt{110} & \texttt{06} & 4 & $18{,}432\text{ MHz}$ & 384 & $768,\ 384,\ 192,\ 96$ \\ \hline
+\texttt{111} & \texttt{07} & 3 & $24{,}576\text{ MHz}$ & 512 & $1024,\ 512,\ 256,\ 128$ \\ \hline
+\end{tabular}
+\vspace{0.1cm}
+\footnotesize{$^{*}$Con $3{,}072\text{ MHz} / 192\text{ kHz}$, $K_{\text{dyn}} = 16$ ($8$ ciclos por canal), por debajo de los 24 bits de la palabra de audio.}
+\end{table}
+
+\section{Controlador Maestro \texorpdfstring{$I^2C$}{I2C} y Amplificador TAS2110}
+
+El bloque \texttt{tas2110\_i2c\_ctrl.vhd} implementa la FSM del bus $I^2C$ (\texttt{IDLE}, \texttt{START\_COND}, \texttt{SEND\_BIT}, \texttt{CHECK\_ACK}, \texttt{STOP\_COND}, \texttt{NEXT\_REG}, \texttt{DELAY}, \texttt{POWER\_WAIT}) para programar el TAS2110~\cite{ti_tas2110_datasheet} en la dirección \texttt{0x4C} (\texttt{SLAVE\_ADDR = 0x98} en escritura).
+
+En las primeras versiones se trabajó a $100\text{ kHz}$ ($T = 10\,\mu\text{s}$), y en \texttt{v2.1}\slash \texttt{v2.1.1} se pasó a \textit{Fast-Mode} a $400\text{ kHz}$ (\texttt{CLK\_DIV\_MAX = 250} ciclos a $100\text{ MHz}$, $T = 2{,}5\,\mu\text{s}$), respetando los mínimos de UM10204~\cite{nxp_i2c_specification}: $t_{\text{HIGH}} = 1{,}0\,\mu\text{s} \ge 0{,}6\,\mu\text{s}$, $t_{\text{LOW}} = 1{,}5\,\mu\text{s} \ge 1{,}3\,\mu\text{s}$, $t_{\text{HD;STA}} = 1{,}25\,\mu\text{s}$ y $t_{\text{SU;STO}} = 1{,}0\,\mu\text{s}$.
+
+\subsection{Uso de \textit{Push-Pull} en el Bus \texorpdfstring{$I^2C$}{I2C}}
+La norma UM10204 especifica drenador abierto (\textit{Open-Drain}) con \textit{pull-ups} externos para soportar varios maestros y \textit{clock stretching}. El problema en la Nexys 4 DDR es que el conector Pmod no lleva resistencias \textit{pull-up} externas de $2{,}2\text{--}4{,}7\text{ k}\Omega$~\cite{ti_slva689a_i2c_pullup}. Si solo se activa el \textit{pull-up} interno de la Artix-7 ($R_{\text{PU}} \approx 20\text{ k}\Omega$~\cite{xilinx_ug471_selectio}) con una capacidad parásita de unos $C_{\text{bus}} \approx 70\text{ pF}$, el tiempo de subida del $30\%$ al $70\%$ sería:
+\begin{equation}
+    t_r = \ln\!\left(\frac{0{,}7}{0{,}3}\right) R_{\text{PU}} C_{\text{bus}} \approx 0{,}8473 \times 20.000\,\Omega \times 70\text{ pF} \approx 1.186\text{ ns}
+\end{equation}
+que supera tanto el límite de $100\text{ kHz}$ ($1.000\text{ ns}$) como el de $400\text{ kHz}$ ($300\text{ ns}$).
+
+Como en este montaje la FPGA es el único maestro y el pin \texttt{SCL} del TAS2110 es solo de entrada (no hace \textit{clock stretching}), no hay riesgo de contención eléctrica. Por eso \texttt{i2c\_scl} se excita en \textit{Push-Pull} continuo y \texttt{i2c\_sda} se pone en alta impedancia (\texttt{sda\_t = '1'}) únicamente durante el ciclo \texttt{CHECK\_ACK}. Con el driver PMOS y la resistencia serie de $200\,\Omega$ del Pmod, el tiempo de subida baja a $t_r \approx 2{,}2 \times 225\,\Omega \times 70\text{ pF} \approx 34{,}6\text{ ns}$.
+
+\subsection{Validación Inicial con el Generador de Tonos Interno (1~kHz, Página 2)}
+Antes de meter audio desde BRAM o tarjeta SD, la primera comprobación en laboratorio (Fase 1) consistió en activar el generador de tonos senoidales interno del TAS2110 a $1\text{ kHz}$ ($-24\text{ dB}$) mediante una secuencia de 24 registros:
+\begin{enumerate}
+    \item \textbf{Página 0:} \texttt{0x0000}, \texttt{MISC\_CFG1 = 0x04F6}, \texttt{INT\_CLK = 0x305D} y \texttt{MISC\_CFG4 = 0x3D18}.
+    \item \textbf{Página 2:} \texttt{0x0002} y escritura de los 16 coeficientes del generador (\texttt{0x3C} a \texttt{0x4B}: \texttt{3F788A4F}, \texttt{106CF280}, \texttt{00000C34}, \texttt{4026E73D}).
+    \item \textbf{Activación:} vuelta a Página 0 (\texttt{0x0000}), encendido (\texttt{PWR\_CTL = 0x020C}), espera de $5\text{ ms}$ (\texttt{POWER\_WAIT}) y habilitación del tono (\texttt{TG1\_EN = 0x3F40}).
+\end{enumerate}
+Esto permitió validar de forma aislada el bus $I^2C$, los relojes $I^2S$ y la salida del altavoz sin depender de memoria ni ficheros. A partir de \texttt{v2.0}, \texttt{btn\_right} se reasignó al cambio de pista y esta secuencia se dejó comentada en \texttt{tas2110\_i2c\_ctrl.vhd}.
+
+\subsection{Secuencia de Configuración \texorpdfstring{$I^2S$}{I2S} (24 Registros) y Protección del Altavoz}
+En \texttt{v2.1}\slash \texttt{v2.1.1}, pulsar \texttt{btn\_center} lanza una secuencia de 24 escrituras $I^2C$ que toma los ajustes directamente de los interruptores de la placa:
+
+\begin{enumerate}
+    \item \textbf{Página 0 y protecciones (\texttt{seq\_rom(0..2)}):} \texttt{0x0000}, \texttt{MISC\_CFG1 = 0x04C6} (\textit{Spread Spectrum} activo y \texttt{OCE\_RETRY = OTE\_RETRY = 0} para que el amplificador no reintente automáticamente si salta una protección durante las medidas) y \texttt{MISC\_CFG4 = 0x3D18}.
+    \item \textbf{Formato $I^2S$ (\texttt{seq\_rom(3..5)}):} \texttt{TDM\_CFG0} (\texttt{0x06}) con \texttt{AUTO\_RATE = 0}, \texttt{SAMP\_RATE} tomado de \texttt{SW[7:6]} (\texttt{010} = $24\text{ kHz}$, \texttt{100} = $48\text{ kHz}$, \texttt{101} = $96\text{ kHz}$, \texttt{110} = $192\text{ kHz}$) y \texttt{FRAME\_START = 1}; \texttt{TDM\_CFG1 = 0x0702} (\texttt{RX\_OFFSET = 1}); \texttt{TDM\_CFG2 = 0x080A} (palabra de 24 bits en ranura de 32 bits).
+    \item \textbf{Ganancia analógica (\texttt{seq\_rom(6)}):} \texttt{PB\_CFG1} (\texttt{0x03}) con bloqueador de continua activo (\texttt{HPF\_EN = 0}) y \texttt{AMP\_LEVEL[4:0]} leído de \texttt{SW[5:1]}, acotado en hardware entre \texttt{01h} ($3{,}76\text{ V}_{\text{pk}}$) y \texttt{14h} ($11{,}23\text{ V}_{\text{pk}}$).
+    \item \textbf{\textit{VBAT Tracking Limiter} (\texttt{seq\_rom(7..21)}):} \texttt{LIM\_CFG\_0} (\texttt{0x12}) activado con \texttt{SW[11]} (\texttt{LIMB\_EN}), paso de $2{,}0\text{ dB}$ cada muestra ($20\,\mu\text{s}$). Después salta a Página 2 (\texttt{0x0002}) y escribe los 12 registros de umbral (\texttt{0x14..0x17}: \texttt{LIM\_MAX\_ATN = 0x1326DD71 = -16,5 dB}; \texttt{0x18..0x1F}: \texttt{LIMB\_TH\_MAX = LIMB\_TH\_MIN = 0x14000000 = 2,5 Vpk}), volviendo a Página 0 (\texttt{0x0000}).
+    \item \textbf{Encendido (\texttt{seq\_rom(22..23)}):} \texttt{PWR\_CTL = 0x020C}, espera de $5{,}0\text{ ms}$ (\texttt{POWER\_WAIT}, $500.000$ ciclos) para estabilizar los condensadores \textit{bootstrap} y \texttt{TG1\_EN = 0x3F00} para pasar a modo $I^2S$ y levantar \texttt{amp\_active\_reg}.
+\end{enumerate}
+
+En la placa \texttt{FKR917XB\_A0}~\cite{esquematicos_prototipo_fkr917}, la etapa de potencia \texttt{VBAT} se alimenta desde una fuente externa a $+5{,}0\text{ V}$ (el Pmod solo da \texttt{IOVDD} a $3{,}3\text{ V}$, $< 5\text{ mA}$) y ataca un altavoz de $8\,\Omega$ y $1\text{ W}$~\cite{iec_60268_5}. Como $P_{\text{RMS}} = V_{\text{pk}}^2 / (2 R_L)$ e $I_{\text{pk}} = V_{\text{pk}} / R_L$, el valor de reset del TAS2110 (\texttt{10h}, $8{,}92\text{ V}_{\text{pk}}$) intenta entregar $4{,}97\text{ W}$ ($1{,}12\text{ A}_{\text{pk}}$), generando cerca de $1\text{ W}$ de pérdidas internas y disparando la protección térmica a $140\,^\circ\text{C}$. Con \texttt{01h} ($3{,}76\text{ V}_{\text{pk}}$), la potencia queda en $0{,}88\text{ W}$ ($I_{\text{pk}} = 0{,}47\text{ A}$, consumo medio en \texttt{VBAT} $\approx 212\text{ mA}$), por debajo del límite del altavoz y con menos de $0{,}18\text{ W}$ disipados en el chip.
+
+\section{Controlador Serie de LEDs APA102 y Display 7 Segmentos}
+
+\subsection{Topología en Cascada (\textit{Daisy-Chain}) y Transmisión Serie}
+
+La tira de señalización óptica está compuesta por 16 LEDs inteligentes \textbf{APA102} conectados en una topología física en cascada (\textit{daisy-chain}) serie punto a punto, tal y como se ilustra en la Figura~\ref{fig:esquematico_apa102}:
+
+\begin{figure}[H]
+    \centering
+    \fbox{
+        \parbox{0.88\linewidth}{
+            \centering
+            \vspace{0.2cm}
+            \textbf{Topología de Conexión en Cascada de los LEDs APA102 (Pmod JA)} \\[0.25cm]
+            \footnotesize
+            \textbf{[FPGA Artix-7]} $\xrightarrow[\texttt{led\_data}]{\texttt{led\_clk}}$ \textbf{[LED 1 (U2)]} $\xrightarrow[\texttt{DO}\to\texttt{DI}]{\texttt{CO}\to\texttt{CI}}$ \textbf{[LED 2 (U3)]} $\longrightarrow \dots$ \\[0.2cm]
+            $\dots \longrightarrow$ \textbf{[LED 15 (U16)]} $\xrightarrow[\texttt{DO}\to\texttt{DI}]{\texttt{CO}\to\texttt{CI}}$ \textbf{[LED 16 (U17)]} $\longrightarrow$ (\textit{Salidas CO/DO abiertas})
+            \vspace{0.2cm}
+        }
+    }
+    \caption{Interconexión síncrona en cascada de los 16 módulos APA102.}
+    \label{fig:esquematico_apa102}
+\end{figure}
+
+El principio de funcionamiento físico de esta cadena presenta las siguientes características:
+
+\begin{enumerate}
+    \item \textbf{Inyección única desde la FPGA:} La FPGA únicamente ataca de forma directa al primer componente de la cadena (U2). La señal de reloj generada (\texttt{led\_clk}) se inyecta en el pin \texttt{CI} (\textit{Clock In}, pin 3 de U2) y la señal serie de datos (\texttt{led\_data}) en el pin \texttt{DI} (\textit{Data In}, pin 6 de U2).
+    
+    \item \textbf{Retransmisión síncrona de reloj y datos entre integrados:} Cada circuito integrado APA102 recibe la señal de reloj por su pin \texttt{CI} y los datos por \texttt{DI}, y los transmite hacia el siguiente módulo de la tira a través de sus salidas dedicadas: la salida de reloj \texttt{CO} (\textit{Clock Out}, pin 1) se conecta al \texttt{CI} del siguiente integrado, y la salida de datos \texttt{DO} (\textit{Data Out}, pin 4) al pin \texttt{DI} sucesivo. De este modo, los 16 módulos se encadenan en serie sin requerir líneas de selección de chip independientes.
+
+    \item \textbf{Propagación mediante registro de desplazamiento en cascada:} Cada integrado cuenta internamente con un registro de desplazamiento de 32 bits. Mientras se inyectan pulsos de reloj, el primer LED captura los datos entrantes. Cuando su registro interno se completa con una palabra de 32 bits, los datos sucesivos desbordan de forma síncrona hacia su pin \texttt{DO}, propagándose hacia el LED 2, y así sucesivamente a lo largo de los 16 dispositivos.
+\end{enumerate}
+
+\subsection{Transmisor Serie Síncrono de Dos Hilos (\texttt{apa102\_ctrl.vhd})}
+En la FPGA, el módulo \texttt{apa102\_ctrl.vhd} sintetiza en lógica síncrona el generador de la trama serie. A partir del reloj de 100~MHz, un contador divisor (\texttt{clk\_div}) de 0 a 499 genera el periodo de $10.0\text{ }\mu\text{s}$ ($100.0\text{ kHz}$) mediante una máquina de estados de cuatro estados:
+
+\begin{itemize}
+    \item \texttt{IDLE}: El reloj \texttt{led\_clk} y el dato \texttt{led\_data} se mantienen a nivel bajo en reposo. Permanece a la espera de la bandera \texttt{update\_req = '1'}.
+    \item \texttt{LOAD\_DATA}: Carga en el búfer de transmisión (\texttt{tx\_buffer}) las 18 palabras de 32 bits que conforman la trama global.
+    \item \texttt{SEND\_BIT\_LOW}: Mantiene \texttt{led\_clk} a '0' durante 500 ciclos ($5.0\text{ }\mu\text{s}$), estableciendo en \texttt{led\_data} el bit actual del búfer (empezando por el MSB).
+    \item \texttt{SEND\_BIT\_HIGH}: Conmuta \texttt{led\_clk} a '1' durante otros 500 ciclos ($5.0\text{ }\mu\text{s}$) para que el integrado receptor capture el bit en su registro interno.
+\end{itemize}
+
+La trama completa transmitida consta de 18 palabras de 32 bits ($576\text{ bits}$ totales, emitidos en $5.76\text{ ms}$):
+\begin{enumerate}
+    \item \textbf{Trama de Inicio (\textit{Start Frame}):} 32 ceros lógicos consecutivos (\texttt{0x00000000}) que preparan a todos los integrados de la cadena para iniciar la carga.
+    \item \textbf{16 Tramas de Datos de LED:} Cada uno de los 16 módulos físicos recibe una palabra de 32 bits estructurada en orden BGR (Azul, Verde, Rojo):
+    \begin{equation}
+        \text{Palabra}_{\text{LED}} = \texttt{111} \ \Vert \ \text{Brillo}[4:0] \ \Vert \ \text{Azul}[7:0] \ \Vert \ \text{Verde}[7:0] \ \Vert \ \text{Rojo}[7:0]
+    \end{equation}
+    Los 3 bits más significativos se fijan a \texttt{111} por requisito de sincronización del chip. Los 5 bits de brillo (\texttt{val\_brightness}) controlan el convertidor digital a analógico (DAC) de corriente constante interno ($0$ a $20\text{ mA}$ en 32 niveles), fijado por defecto al valor máximo (\texttt{11111}, nivel 31). Cada canal de color (R, G, B) toma valores de una matriz constante de 5 niveles de intensidad discretos predefinidos:
+    \begin{equation}
+        \text{RGB\_LEVELS} = \{\texttt{0x00},\ \texttt{0x08},\ \texttt{0x80},\ \texttt{0x8F},\ \texttt{0xFF}\}
+    \end{equation}
+    \item \textbf{Trama de Cierre (\textit{End Frame}):} 32 unos lógicos (\texttt{0xFFFFFFFF}) que suministran los pulsos de reloj adicionales imprescindibles para que los datos alcancen el último módulo de la cascada (U17) y se transfieran desde los registros de desplazamiento a los cerrojos de salida (\textit{output latches}).
+\end{enumerate}
+
+La actualización de la trama se produce de forma interactiva ante pulsaciones de usuario filtradas mediante un temporizador antirrebote de $25.000.000\text{ ciclos}$ ($0.25\text{ s}$ a 100~MHz), conmutando de forma cíclica entre los canales mediante \texttt{btn\_left} (0=Rojo, 1=Verde, 2=Azul, 3=Brillo) y ajustando su valor mediante \texttt{btn\_up} y \texttt{btn\_down}.
+
+\subsection{Multiplexación del Display de 7 Segmentos (\texttt{top\_system.vhd})}
+El display de 8 dígitos de la placa Nexys 4 DDR se barre secuencialmente a una tasa de $100.000\text{ ciclos}$ por ánodo ($1{,}0\text{ ms}$ por dígito), resultando en una frecuencia de refresco de trama de:
+\begin{equation}
+    f_{\text{refresco}} = \frac{1}{8 \times 1{,}0\text{ ms}} = 125{,}0\text{ Hz}
+\end{equation}
+superando ampliamente el límite de fusión visual del ojo humano ($60\text{ Hz}$). En las versiones orientadas a la interfaz RGB (\texttt{Prueba1} a \texttt{v2.0}), los dígitos mostraban los valores hexadecimales $[R_{\text{hi}}R_{\text{lo}} \mid G_{\text{hi}}G_{\text{lo}} \mid B_{\text{hi}}B_{\text{lo}} \mid Br_{\text{hi}}Br_{\text{lo}}]$ con el punto decimal indicando el canal activo. En las versiones de caracterización en laboratorio (\texttt{v2.1}/\texttt{v2.1.1}), manteniendo el mismo motor de barrido a $125\text{ Hz}$, los cuatro pares de dígitos se reasignaron para supervisar en tiempo real los parámetros del subsistema de audio: $[\texttt{LIM}_{7..6} \mid \texttt{LRCLK}_{5..4} \mid \texttt{BCLK}_{3..2} \mid \texttt{AMP\_LEVEL}_{1..0}]$, mostrando el estado del limitador (\texttt{00}/\texttt{01}), el código de \texttt{LRCLK} (\texttt{01}--\texttt{04}), el código de \texttt{BCLK} (\texttt{01}--\texttt{07}) y la ganancia hexadecimal acotada (\texttt{01}--\texttt{14}).
+
+\section{Análisis Forense y Resolución de Bugs Críticos en Demo v2.0}
+
+Durante la integración de la Demo v2.0, se identificaron y subsanaron tres problemas críticos de diseño hardware:
+
+\begin{enumerate}
+    \item \textbf{Corrupción de \texttt{root\_cluster} por sobreescritura de audio:}
+    
+    \textit{Causa raíz:} En la versión inicial de \texttt{sd\_file\_reader.v}, la señal \texttt{root\_cluster} estaba unida de forma combinacional al registro de contenido del sector (\texttt{sector\_content}). Al iniciar el archivo de audio, este registro era sobreescrito por los bloques PCM, provocando que al cambiar de pista, el cálculo de sector multiplicara por datos de audio y apuntara a direcciones inexistentes en la tarjeta.
+    
+    \textit{Solución:} Se crearon registros flip-flop inmutables (\texttt{root\_dir\_cluster} y \texttt{root\_dir\_sector\_fat32}) que quedan congelados de forma permanente tras la lectura inicial del sector de arranque (\texttt{SEARCH\_DBR}).
+
+    \item \textbf{Interbloqueo físico (\textit{Deadlock}) en el cambio de pista:}
+    
+    \textit{Causa raíz:} La tarjeta SD llena la FIFO con una cadencia muy superior a la tasa de reproducción, provocando que la FIFO esté llena el $96\%$ del tiempo. Durante ese tiempo, la SD permanece ociosa (\texttt{rbusy = 0}). Al pulsar el botón de cambio de canción, la FSM inhibía nuevas lecturas y esperaba la señal \texttt{read\_done}. Dado que no existía ninguna lectura en curso, \texttt{read\_done} no se producía jamás, bloqueando el sistema permanentemente.
+    
+    \textit{Solución:} Se conectó y evaluó la señal \texttt{rbusy} del núcleo \texttt{sd\_reader}. Si la SD está ociosa (\texttt{\textasciitilde rbusy}), la FSM salta de manera inmediata y determinista en el mismo ciclo de reloj al directorio raíz (\texttt{LS\_ROOT\_FAT32}), eliminando cualquier posibilidad de interbloqueo.
+
+    \item \textbf{Fallo de detección de archivos con 8 caracteres y atributos:}
+    
+    \textit{Causa raíz:} Para nombres SFN de 8 caracteres (como \texttt{STARWARS.WAV}), se producía una colisión de asignaciones no bloqueantes simultáneas en el byte 8, eliminando el punto separador de la extensión. Asimismo, el sistema descartaba cualquier archivo cuyo byte de atributo fuera distinto de \texttt{0x20} (Archivo).
+    
+    \textit{Solución:} Se rediseñó la concatenación en el byte 8 (\texttt{file\_name[sdtnamelen\_t] <= 8'h2E; file\_name[sdtnamelen\_t+1] <= toUpperCase(rdata); sdtnamelen\_t = sdtnamelen\_t + 2;}) y se flexibilizó el filtro de atributos mediante la máscara \texttt{if (rdata[4] || rdata[3])} para excluir únicamente subdirectorios y etiquetas de volumen.
+\end{enumerate}
+
+\section{Mapeo de Diagnóstico y Telemetría en Hardware}
+
+Para monitorizar el estado interno de la arquitectura sin recurrir obligatoriamente a instrumental de laboratorio, se asignaron los 16 LEDs de la Nexys 4 DDR a señales clave del diseño:
+
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}
+\caption{Mapeo de diagnóstico en los 16 LEDs de la Nexys 4 DDR.}
+\label{tab:diagnostico_leds}
+\begin{tabular}{|c|l|c|p{6.0cm}|}
+\hline
+\textbf{LEDs} & \textbf{Señal Interna} & \textbf{Estado Nominal} & \textbf{Interpretación Técnica} \\ \hline
+\texttt{15..14} & \texttt{current\_song\_internal} & \texttt{00}, \texttt{01}, \texttt{10} & Pista activa (\texttt{00}: Chill, \texttt{01}: Bianche, \texttt{10}: Starwars). \\ \hline
+\texttt{13} & \texttt{fifo\_prog\_full} & Encendido ($\approx 96\%$) & Memoria elástica llena; flujo de datos correcto. \\ \hline
+\texttt{12} & \texttt{fifo\_empty} & Apagado & Subdesbordamiento (\textit{underrun}) en el audio. \\ \hline
+\texttt{11} & \texttt{song\_done\_internal} & Pulso / Fin & Detección de fin de archivo (\textit{EOF}). \\ \hline
+\texttt{10} & \texttt{sw\_lim} & Variable & Estado del \textit{VBAT Tracking Limiter} (\texttt{LIMB\_EN}). \\ \hline
+\texttt{9..7} & \texttt{(others => '0')} & Apagados & Reservados. \\ \hline
+\texttt{6..5} & \texttt{debug\_sd\_card\_type} & \texttt{11} (Fijo ON) & Tarjeta inicializada con éxito en modo SDHCv2. \\ \hline
+\texttt{4} & \texttt{debug\_sd\_file\_found} & Encendido & Archivo localizado en el directorio raíz FAT32. \\ \hline
+\texttt{3..0} & \texttt{debug\_sd\_card\_stat} & Variable & Estado de la FSM del lector SD. \\ \hline
+\end{tabular}
+\end{table}
+
+\textit{Comportamiento por modulación PWM intrínseca en los LEDs 3..0:} La inspección visual del bus de estado del lector SD muestra diferencias de brillo naturales debidas a los ciclos de trabajo (\textit{duty cycles}) de cada estado: el bit 3 se percibe al 100\% de brillo (presente en reposo y en lectura), mientras que el bit 1 brilla de forma tenue ($D \approx 3.3\%$, activo sólo durante la recepción de datos en \texttt{READING2}) y el bit 0 presenta un brillo casi imperceptible ($D \approx 0.076\%$, activo durante la ráfaga de comando \texttt{CMD17}), permitiendo corroborar visualmente la actividad del bus.

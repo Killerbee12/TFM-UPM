@@ -1,0 +1,63 @@
+\section{Dispositivos FPGA y Plataformas de Desarrollo}
+
+\subsection{FPGAs frente a Microcontroladores y ASICs}
+Una FPGA (\textit{Field-Programmable Gate Array}) es un dispositivo digital reconfigurable que permite describir hardware síncrono a medida mediante lenguajes como VHDL o Verilog. La diferencia práctica frente a un microcontrolador convencional está en la concurrencia: mientras una CPU ejecuta instrucciones en serie y depende de periféricos fijos o interrupciones para atender varios buses a la vez, en una FPGA se pueden instanciar máquinas de estados y rutas de datos independientes trabajando en paralelo y controladas ciclo a ciclo. Frente a un ASIC, evita los costes fijos de fabricación y permite probar cambios en la placa en cuestión de minutos.
+
+La arquitectura interna de una FPGA actual combina bloques lógicos configurables (CLBs con tablas LUT y biestables), bloques de memoria RAM interna (BRAM) de doble puerto para búferes o FIFOs, bloques aritméticos DSP para multiplicaciones, gestores de reloj (MMCM\slash PLL) para generar varias frecuencias con bajo \textit{jitter} y pines de E\slash S configurables (como \texttt{LVCMOS33} con \textit{pull-up}\slash \textit{pull-down} internos).
+
+\subsection{Familia AMD\slash Xilinx 7-Series y Artix-7 \texttt{XC7A100T}}
+Entre los fabricantes principales de FPGAs destacan AMD (Xilinx), Intel (Altera) y Lattice. Dentro de la generación de $28\text{ nm}$ de AMD\slash Xilinx (\textit{7-Series}), los dispositivos se dividen en tres gamas: \textbf{Artix-7} (bajo consumo y coste contenido), \textbf{Kintex-7} (gama media) y \textbf{Virtex-7} (mayor capacidad y enlaces serie de alta velocidad).
+
+El dispositivo utilizado en el proyecto es el \textbf{Xilinx Artix-7 \texttt{XC7A100T}}~\cite{amd_ds181_artix7}, cuyos recursos principales se resumen en la Tabla~\ref{tab:recursos_artix7}. Un detalle relevante de sus bancos de E\slash S de $3{,}3\text{ V}$ es que la resistencia \textit{pull-up} interna es débil ($I_{\text{RPU}} \in [90, 330]\text{ }\mu\text{A}$ a $3{,}3\text{ V}$, unos $15\text{--}25\text{ k}\Omega$~\cite{amd_ds181_artix7,xilinx_ug471_selectio}), algo que condicionará directamente el comportamiento eléctrico del bus $I^2C$. Por otro lado, sus bloques MMCM trabajan con frecuencias de VCO entre $600$ y $1.200\text{ MHz}$~\cite{xilinx_ug472_clocking}, margen suficiente para sintetizar los relojes estándar de audio.
+
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{6pt}
+\caption[Recursos hardware de la FPGA Xilinx Artix-7 XC7A100T]{Recursos hardware de la FPGA Xilinx Artix-7 \texttt{XC7A100T}~\cite{amd_ds181_artix7}.}
+\label{tab:recursos_artix7}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|p{8.0cm}|}
+\hline
+\textbf{Recurso} & \textbf{Cantidad} & \textbf{Uso principal en el TFM} \\ \hline
+Slice LUTs (6 entradas) & $63.400$ & \raggedright FSMs de protocolos ($I^2C$, $I^2S$, SD, FAT32, APA102) \tabularnewline \hline
+Slice Registers (FF) & $126.800$ & \raggedright Registros de estado, contadores y sincronizadores CDC \tabularnewline \hline
+Block RAM (36~kb) & $135$ ($4.860\text{ kb}$) & \raggedright Búfer FIFO ($16\text{ kB}$) y núcleos de depuración ILA \tabularnewline \hline
+Slices DSP48E1 & $240$ & \raggedright Multiplicaciones de direccionamiento de clústeres FAT32 \tabularnewline \hline
+MMCM / PLL & $6$ / $6$ & \raggedright Síntesis de relojes ($100$, $49{,}88$ y $147{,}46\text{ MHz}$) \tabularnewline \hline
+Pines de E\slash S usuario & $210$ & \raggedright Pmods JA\slash JB, MicroSD, switches, LEDs y 7-segmentos \tabularnewline \hline
+\end{tabular}}
+\end{table}
+
+\subsection{Placa Digilent Nexys 4 DDR y Entorno Vivado}
+La Artix-7 va montada en la placa \textbf{Digilent Nexys 4 DDR}~\cite{digilent_nexys4ddr_manual}, de la que se aprovechan cinco elementos concretos: el oscilador de $100\text{ MHz}$ (pin \texttt{E3}), la ranura microSD cableada en modo SD nativo con control de encendido en \texttt{sd\_reset}, los conectores Pmod JA y JB a $3{,}3\text{ V}$ (que incorporan resistencias serie de protección de $200\,\Omega$ pero no llevan \textit{pull-ups} externos), la interfaz de usuario de la placa (16 switches, 5 pulsadores, 16 LEDs y display de 7 segmentos de 8 dígitos) y el puerto USB-JTAG para programar el \textit{bitstream} e inspeccionar señales internas con Vivado ILA~\cite{xilinx_ug908_vivado}.
+
+\section{Audio Digital y Amplificador Clase-D TAS2110}
+
+\subsection{Buses de Audio y Control: \texorpdfstring{$I^2S$}{I2S} e \texorpdfstring{$I^2C$}{I2C}}
+En hardware de audio digital lo habitual es separar el envío de muestras del bus de configuración:
+\begin{itemize}
+    \item \textbf{$I^2S$ (\textit{Inter-IC Sound}):} Definido por Philips y recogido en NXP UM11732~\cite{nxp_i2s_um11732}, transmite muestras PCM en complemento a dos (MSB primero) con tres señales síncronas: reloj de bit (\texttt{BCLK}\slash \texttt{SCK}), reloj de palabra (\texttt{LRCLK}\slash \texttt{WS}, bajo para canal izquierdo y alto para derecho) y datos (\texttt{SD}). Entre el flanco de \texttt{LRCLK} y el primer bit de datos existe siempre un retardo de un ciclo de \texttt{BCLK}.
+    \item \textbf{$I^2C$ (\textit{Inter-Integrated Circuit}):} Definido en NXP UM10204~\cite{nxp_i2c_specification}, utiliza dos líneas (\texttt{SCL} y \texttt{SDA}) para leer y escribir registros a $100\text{ kHz}$ (\textit{Standard-Mode}, $t_{r,\max} = 1.000\text{ ns}$) o $400\text{ kHz}$ (\textit{Fast-Mode}, $t_{r,\max} = 300\text{ ns}$). En drenador abierto, el tiempo de subida depende del producto $R_p C_b$ según $t_r \approx 0{,}8473 \cdot R_p \cdot C_b$~\cite{ti_slva689a_i2c_pullup}.
+\end{itemize}
+
+\subsection{Amplificador Texas Instruments TAS2110}
+La placa prototipo monta un \textbf{Texas Instruments TAS2110}~\cite{ti_tas2110_datasheet}, un amplificador mono Clase-D con entrada digital y convertidor elevador (\textit{Boost}) Clase-H integrado que sube la alimentación \texttt{VBAT} hasta $11\text{ V}$ (hasta $6{,}1\text{ W}$ de pico). Acepta $I^2S$\slash TDM entre $8$ y $192\text{ kHz}$ con \texttt{BCLK} hasta $24{,}576\text{ MHz}$ y se configura por $I^2C$ paginado hasta $400\text{ kHz}$ en la dirección \texttt{0x4C}. Su pin \texttt{SCL} es únicamente de entrada y no hace \textit{clock stretching}.
+
+En el registro \texttt{PB\_CFG1} (\texttt{0x03}) se fija la amplitud de salida a plena escala (\texttt{AMP\_LEVEL}) entre \texttt{01h} ($3{,}76\text{ V}_{\text{pk}}$) y \texttt{14h} ($11{,}23\text{ V}_{\text{pk}}$). Incluye además un limitador dinámico (\textit{VBAT Tracking Limiter}, registros \texttt{LIM\_CFG\_0..12}), protecciones de sobrecorriente (OCE a $3{,}75\text{ A}$) y sobretemperatura (OTE a $140\,^\circ\text{C}$, con auto-reintento opcional de $1{,}5\text{ s}$) y modulación \textit{Spread Spectrum} para reducir EMI.
+
+\section{Tarjetas MicroSD y Sistema de Archivos FAT32}
+
+\subsection{Estándar SD, Memoria NAND Flash y Modos de Bus}
+Las tarjetas SD~\cite{sd_physical_spec} se clasifican en SD ($\le 2\text{ GB}$, direccionamiento por byte), SDHC ($4\text{--}32\text{ GB}$) y SDXC ($> 32\text{ GB}$ hasta $2\text{ TB}$); tanto SDHC como SDXC direccionan por sectores lógicos (LBA) de $512\text{ bytes}$~\cite{sandisk_sd_manual}. Dentro llevan memoria NAND Flash y un microcontrolador con capa FTL (\textit{Flash Translation Layer}) para reparto de desgaste, corrección de errores y reasignación de bloques. Las operaciones internas de lectura y reintento de la NAND generan latencias puntuales~\cite{shin2021_reducing_ssd_latency} que obligan a intercalar una FIFO en aplicaciones de audio continuo.
+
+El bus físico soporta modo SPI (comandos y datos compartiendo líneas, más lento), modo SD nativo de 1 bit (línea \texttt{CMD} con CRC-7 separada de \texttt{DAT0} con CRC-16) y modo SD nativo de 4 bits (\texttt{DAT[3:0]}). En este trabajo se utiliza una tarjeta \textbf{SanDisk Ultra microSDXC de $128\text{ GB}$} (UHS-I, Class 10, U1) en modo SD nativo de 1 bit, ya que da más de cinco veces el ancho de banda que exige el audio PCM a $48\text{ kHz}$ sin complicar en exceso la lógica de la FPGA.
+
+\subsection{Sistema de Archivos FAT32}
+De fábrica las tarjetas SDXC vienen en exFAT, pero para leerlas desde lógica RTL sin sistema operativo es mucho más práctico reformatearlas en \textbf{FAT32}~\cite{microsoft_fat32_spec}. Su estructura es lineal y bien documentada: el sector 0 (MBR) indica dónde empieza la partición, el sector de arranque del volumen (DBR\slash BPB) guarda el tamaño de clúster y las direcciones de la tabla FAT y del directorio raíz, y cada fichero se busca mediante entradas de $32\text{ bytes}$ para luego seguir su cadena de clústeres en la tabla FAT.
+
+\section{LEDs APA102 y Placa Prototipo \texttt{FKR917XB\_A0}}
+
+\subsection{LEDs RGB de Dos Hilos (APA102)}
+A diferencia de los LEDs de un solo hilo tipo WS2812B, que dependen de pulsos asíncronos muy estrictos, los LEDs \textbf{APA102}~\cite{worldsemi_apa102_datasheet} trabajan con reloj y datos separados (\texttt{CLK} y \texttt{DATA}) en cascada (\textit{daisy-chain}). Cada LED integra un registro de desplazamiento de 32 bits, control de 8 bits por color (R, G, B) y ajuste global de brillo de 5 bits, admitiendo frecuencias de reloj desde unos pocos kilohercios hasta varios megahercios.
+
+\subsection{Placa Prototipo \texttt{FKR917XB\_A0}}
+Los periféricos externos están integrados en la placa prototipo \textbf{FKR917XB\_A0}~\cite{esquematicos_prototipo_fkr917}, pensada originalmente para trabajar junto al SoC inalámbrico Silicon Labs \textbf{SiWG917}~\cite{silabs_siwg917_manual,silabs_ug590_manual}. De esta placa se emplean en el proyecto el amplificador \textbf{TAS2110} (alimentado a $+5\text{ V}$ en \texttt{VBAT} y conectado al altavoz de $8\,\Omega$ y $1\text{ W}$) y la tira de \textbf{16 LEDs APA102}. La placa dispone también de un micrófono digital MEMS $I^2S$ que no se utiliza en esta fase y queda reservado para futuras ampliaciones.

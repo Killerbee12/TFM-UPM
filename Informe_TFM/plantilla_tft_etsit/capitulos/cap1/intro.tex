@@ -1,0 +1,43 @@
+\section{Introducción y Motivación}
+
+El diseño de sistemas de audio digital en plataformas empotradas exige coordinar con precisión la transferencia continua de muestras PCM, la generación de relojes síncronos y la configuración de los circuitos integrados de amplificación. En el bus de audio ($I^2S$), cualquier desajuste de fase entre el reloj de bit (\texttt{BCLK}) y el reloj de palabra (\texttt{LRCLK}) o una interrupción en el suministro de datos provoca cortes audibles. A su vez, la etapa de potencia requiere una inicialización ordenada por bus de control ($I^2C$) que fije el formato de trama, la ganancia analógica y las protecciones térmicas y de corriente antes de activar la conmutación sobre el altavoz.
+
+En un sistema tradicional basado en microcontrolador, la depuración de estos buses físicos y la verificación de sus restricciones temporales suelen depender de librerías de alto nivel que ocultan el comportamiento ciclo a ciclo del hardware. Este Trabajo Fin de Máster aborda el problema desde una perspectiva puramente hardware: diseñar, implementar y caracterizar sobre una FPGA Xilinx Artix-7 (placa Digilent Nexys 4 DDR~\cite{digilent_nexys4ddr_manual}) un sistema autónomo de reproducción de audio digital y señalización óptica, gobernando directamente una placa prototipo externa equipada con un amplificador Clase-D Texas Instruments TAS2110~\cite{ti_tas2110_datasheet} (altavoz de $8\text{ }\Omega$ y $1\text{ W}$) y una tira de 16 LEDs RGB APA102~\cite{worldsemi_apa102_datasheet}.
+
+\begin{figure}[H]
+    \centering
+    \fbox{
+        \parbox{0.94\linewidth}{
+            \centering
+            \vspace{0.15cm}
+            \textbf{Entorno Vivado (ILA)} \quad $\longleftrightarrow$ \quad \textbf{Osciloscopio Digital} \\[0.2cm]
+            {\small $\updownarrow$ Depuración interna (ILA) y medida física de buses y etapa BTL} \\[0.2cm]
+            \fbox{
+                \parbox{0.90\linewidth}{
+                    \centering
+                    \textbf{FPGA Xilinx Artix-7 \texttt{XC7A100T}} \\[0.15cm]
+                    \footnotesize
+                    \begin{tabular}{p{0.44\linewidth} p{0.44\linewidth}}
+                        $\bullet$ MMCM: $100$ / $49{,}88$ / $147{,}46\text{ MHz}$ & $\bullet$ Maestro $I^2C$ Fast-Mode ($400\text{ kHz}$) \\
+                        $\bullet$ Lector SD 1-bit + motor FAT16\slash FAT32 & $\bullet$ Transmisor $I^2S$ dinámico (BCLK\slash LRCLK) \\
+                        $\bullet$ Búfer FIFO $16\text{ kB}$ & $\bullet$ Controlador APA102 ($100\text{ kHz}$) y 7-seg \\
+                        $\bullet$ Matriz de interruptores \texttt{SW[11:1]} & $\bullet$ Telemetría en 16 LEDs + 2 núcleos ILA
+                    \end{tabular}
+                }
+            } \\[0.2cm]
+            {\small $\updownarrow$ Bus SD 1-bit (Ranura MicroSD) \quad $|$ \quad Pmod JB ($I^2C$, $I^2S$) \quad $|$ \quad Pmod JA (\texttt{CLK}, \texttt{DATA})} \\[0.15cm]
+            \textbf{MicroSDXC 128~GB (FAT32)} \quad $|$ \quad \textbf{Placa Prototipo \texttt{FKR917XB\_A0}: TAS2110 + Altavoz $8\text{ }\Omega$ + 16$\times$ APA102}
+            \vspace{0.15cm}
+        }
+    }
+    \caption{Diagrama de bloques general del sistema implementado y del banco de validación.}
+    \label{fig:arquitectura_bloques_intro}
+\end{figure}
+
+El desarrollo en lógica programable aporta dos ventajas prácticas para este proyecto:
+\begin{enumerate}
+    \item \textbf{Control determinista y reconfigurable de los periféricos:} Mediante máquinas de estados finitos (FSM) en VHDL y Verilog, la FPGA gestiona en paralelo la lectura de sectores desde tarjeta microSD con recorrido del sistema de archivos FAT32~\cite{microsoft_fat32_spec}, el desacoplo en FIFO, la inicialización $I^2C$~\cite{nxp_i2c_specification} de 24 registros del amplificador, la transmisión $I^2S$~\cite{nxp_i2s_um11732} con frecuencias seleccionables en tiempo real y el control serie de los 16 LEDs APA102.
+    \item \textbf{Visibilidad combinada en depuración y laboratorio:} Los núcleos \textit{Integrated Logic Analyzer} (ILA) de Vivado~\cite{xilinx_ug908_vivado} permiten inspeccionar tramas digitales internas ciclo a ciclo, complementando la caracterización eléctrica con osciloscopio digital sobre las líneas físicas del bus $I^2C$, el reloj $I^2S$ y la salida diferencial en puente (BTL) del amplificador.
+\end{enumerate}
+
+Como demostrador funcional del proyecto, el sistema opera como un reproductor de audio PCM sin comprimir con selección multipista (\texttt{CHILL.WAV}, \texttt{BIANCHE.WAV} y \texttt{STARWARS.WAV}), señalización visual mediante LEDs y banco de pruebas hardware en placa para caracterizar en tiempo real ganancia, limitador y frecuencias de reloj.

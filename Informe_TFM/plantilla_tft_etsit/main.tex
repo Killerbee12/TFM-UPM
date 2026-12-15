@@ -1,0 +1,190 @@
+\documentclass[a4paper,12pt]{book}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands,es-ucroman]{babel}
+\usepackage{fancyhdr}
+\usepackage{amsmath, mathtools}
+\usepackage{amssymb}
+\usepackage{eurosym}    
+\usepackage{graphicx}
+\usepackage{float} 
+\usepackage{vmargin}
+\usepackage{cancel}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{appendix}   
+\usepackage[pdftex]{hyperref}   
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=black,
+    urlcolor=black, 
+    citecolor=black
+}
+\urlstyle{same} % Hipervínculos en negro y sin subrayar
+\usepackage[nottoc,notlot,notlof]{tocbibind}
+\usepackage{listings}   
+\usepackage{xcolor} 
+\usepackage{wrapfig}    
+\usepackage{transparent}
+\usepackage{import}
+\usepackage{verbatim}
+\usepackage{afterpage}
+\usepackage{emptypage}
+\usepackage{etoolbox}
+\usepackage{parskip}
+
+\makeatletter
+\definecolor{nar}{HTML}{FF8000}
+\renewcommand\mainmatter{
+  \clearpage
+  \@mainmattertrue
+  \pagenumbering{arabic}}
+
+\renewcommand\lstlistingname{Listado de código}
+\renewcommand\lstlistlistingname{Índice de listados de código}
+\addto\captionsspanish{\renewcommand*\contentsname{Índice general}}
+\addto\captionsspanish{\renewcommand{\tablename}{Tabla}  
+                       \renewcommand{\listtablename}{Índice de tablas}}
+
+% Ajuste de márgenes para títulos de capítulos
+\patchcmd{\@makechapterhead}{50\p@}{\chapheadtopskip}{}{}% Espacio superior a CHAPTER X
+\patchcmd{\@makechapterhead}{20\p@}{\chapheadsep}{}{}% Espacio entre CHAPTER X y TÍTULO
+\patchcmd{\@makechapterhead}{40\p@}{\chapheadbelowskip}{}{}% Espacio inferior tras TÍTULO
+% --- Patch \chapter*
+\patchcmd{\@makeschapterhead}{50\p@}{\chapheadtopskip}{}{}% Espacio superior a TÍTULO
+\patchcmd{\@makeschapterhead}{40\p@}{\chapheadbelowskip}{}{}% Espacio inferior tras TÍTULO
+\makeatother
+
+% Definición de longitudes de espaciado
+\newlength{\chapheadtopskip}\setlength{\chapheadtopskip}{20pt}
+\newlength{\chapheadsep}\setlength{\chapheadsep}{40pt}
+\newlength{\chapheadbelowskip}\setlength{\chapheadbelowskip}{15pt}
+
+\renewcommand{\arraystretch}{1.3}
+
+% Dimensiones de página y márgenes
+\textwidth = 16cm
+\textheight = 22.8cm
+\topmargin = 0cm
+\oddsidemargin = 2.5cm
+\evensidemargin = 2.5cm
+\headheight = 32pt
+\headsep = 0.8cm
+\footskip = 1.2cm
+\emergencystretch=1.5em
+\raggedbottom
+
+% Configuración de encabezado y pie de página
+\makeatletter
+\renewcommand\chapter{\if@openright\cleardoublepage\else\clearpage\fi
+\thispagestyle{fancy}
+\global\@topnum\z@
+\@afterindentfalse
+\secdef\@chapter\@schapter}
+\patchcmd{\chapter}{\if@openright\cleardoublepage\else\clearpage\fi}{}{}{}
+
+\def\@makechapterhead#1{%
+  \vspace*{15\p@}%
+  {\parindent \z@ \raggedright \normalfont
+    \ifnum \c@secnumdepth >\m@ne
+      \if@mainmatter
+        \Huge\bfseries \thechapter.\space%
+      \fi
+    \fi
+    \interlinepenalty\@M
+    \Huge \bfseries #1\par\nobreak
+    \vskip 20\p@
+  }}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\transparent{0.6}\includegraphics[width=3cm]{portada/logosportada/logoetsit.png}}
+\fancyhead[RE,LO]{\transparent{0.6}\thepage}
+\chead{\transparent{0.6}Nizar El Azeouzi Amine}
+\fancyfoot[CE,CO]{\transparent{0.6}Diseño e implementación de un sistema de comunicación digital de audio basado en microcontrolador y dispositivo FPGA}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+
+% ----------------------------------------------------
+% PARTE PRELIMINAR (Numeración Romana)
+% ----------------------------------------------------
+\frontmatter
+
+% Portadas institucionales
+\input{portada/portadaNaranja.tex}
+\empty
+\input{portada/segunda.tex}
+\empty
+\input{portada/portadaBlanca.tex}
+\empty
+
+% Resumen y Agradecimientos
+\input{pre/resumen.tex}
+\newpage
+\input{pre/greetings.tex}
+
+% Índices
+\newpage
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+% Acrónimos
+\input{pre/acronimos.tex}
+\newpage
+
+% ----------------------------------------------------
+% CUERPO PRINCIPAL (Numeración Arábiga)
+% ----------------------------------------------------
+\mainmatter
+
+\chapter{Introducción y objetivos}
+    \import{capitulos/cap1/}{intro.tex}
+    \import{capitulos/cap1/}{objetivos.tex}
+\newpage
+
+\chapter{Estado del arte}
+    \import{capitulos/cap2/}{ejemplo.tex}
+\newpage
+
+\chapter{Materiales y métodos}
+    \import{capitulos/cap3/}{ejemploDesarrollo.tex}
+\newpage
+
+\chapter{Experimentos y resultados}
+    \import{capitulos/cap4/}{ejemploResultados.tex}
+\newpage
+
+\chapter{Discusión}
+    \import{capitulos/cap5/}{discusion.tex}
+\newpage
+
+\chapter{Conclusiones y líneas futuras}
+    \import{capitulos/cap5/}{conclusiones.tex}
+    \import{capitulos/cap5/}{lineasfuturas.tex}
+\newpage
+
+% Bibliografía
+\newpage
+\nocite{*}
+\bibliographystyle{unsrt}
+\bibliography{biblio}
+
+% ----------------------------------------------------
+% ANEXOS
+% ----------------------------------------------------
+\backmatter
+\chapter{Anexo A: Aspectos éticos, económicos, sociales y ambientales}
+    \import{capitulos/anexos/}{anexoA.tex}
+\newpage
+
+\chapter{Anexo B: Presupuesto económico}
+    \import{capitulos/anexos/}{anexoB.tex}
+\newpage
+
+\end{document}

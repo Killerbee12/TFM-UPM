@@ -1,0 +1,255 @@
+\raggedbottom
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+\section{Montaje de Laboratorio y Validación Funcional}
+
+Las pruebas se han hecho combinando depuración interna con Vivado 2025.1 ILA~\cite{xilinx_ug908_vivado} sobre JTAG y medidas físicas en placa. El banco de pruebas consta de la Digilent Nexys 4 DDR con la microSDXC SanDisk Ultra de $128\text{ GB}$ formateada en FAT32 (\texttt{CHILL.WAV}, \texttt{BIANCHE.WAV} y \texttt{STARWARS.WAV} en PCM de 16 bits a $48\text{ kHz}$), la placa prototipo \texttt{FKR917XB\_A0} con el TAS2110, el altavoz de $8\,\Omega$\slash $1\text{ W}$ y los 16 LEDs APA102~\cite{esquematicos_prototipo_fkr917}, una fuente de laboratorio fija a $+5{,}0\text{ V}$ para \texttt{VBAT} (dejando \texttt{IOVDD} a $3{,}3\text{ V}$ desde el Pmod JB) y un osciloscopio digital Hanmatek DOS1102 ($110\text{ MHz}$, $1\text{ GSa/s}$ en un canal y $500\text{ MS/s}$ en dos canales; paso de muestreo $\Delta t_s = 1{,}0\text{ ns}$ y $2{,}0\text{ ns}$) con sondas en posición $10\times$.
+
+Antes de las medidas de detalle se comprobó el funcionamiento completo de cada etapa en placa:
+\begin{enumerate}
+    \item \textbf{Tono interno de 1~kHz:} Con la secuencia $I^2C$ de 24 registros sobre las Páginas 0 y 2 se verificaron los asentimientos (\texttt{ACK}) en ILA, la actividad de los relojes $I^2S$ y la salida continua del tono de $1\text{ kHz}$ ($-24\text{ dB}$) por el altavoz.
+    \item \textbf{BRAM y migración a SD\slash FAT32 multipista:} Tras reproducir la pista en BRAM ROM (\texttt{Prueba1}, $160.000$ muestras, $\approx 3{,}33\text{ s}$), se verificó el arranque de la tarjeta SD (\texttt{LED[6:5] = "11"}), la localización de los archivos (\texttt{LED[4] = '1'}) y el cambio entre las tres pistas sin cortes. Durante la reproducción, \texttt{LED[13]} (\texttt{fifo\_prog\_full}) se mantuvo encendido en torno al $96\%$ del tiempo y \texttt{LED[12]} (\texttt{fifo\_empty}) permaneció apagado, sin ningún \textit{underrun}.
+    \item \textbf{LEDs APA102 y display 7 segmentos:} Se validó el control de los 16 LEDs en cascada con los pulsadores y la lectura en directo de \texttt{SW[11:1]} en el display a $125\text{ Hz}$.
+\end{enumerate}
+
+\section{Prueba 1: Medidas Eléctricas en el Bus \texorpdfstring{$I^2C$}{I2C}}
+
+Se midió la línea \texttt{SCL} en el pin 1 del Pmod JB (\texttt{D14}) con sonda $10\times$, disparo \textit{Single} en flanco de subida ($1{,}0\text{--}1{,}2\text{ V}$) y monocanal a $1\text{ GSa/s}$. Se compararon $100\text{ kHz}$ y $400\text{ kHz}$ bajo dos configuraciones: drenador abierto usando únicamente el \textit{pull-up} interno de la FPGA y salida activa \textit{Push-Pull}. La Tabla~\ref{tab:resultados_i2c} resume las lecturas frente a los límites de UM10204~\cite{nxp_i2c_specification}, y la Figura~\ref{fig:capturas_i2c} muestra las cuatro capturas.
+
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}
+\caption[Resultados experimentales en la línea SCL del bus $I^2C$]{Resultados experimentales en la línea \texttt{SCL} del bus $I^2C$ (Hanmatek DOS1102, sonda $10\times$, $\Delta t_s = 1{,}0\text{ ns}$).}
+\label{tab:resultados_i2c}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Modo y Topología} & \textbf{$t_{r,\max}$ norma} & \textbf{$t_r$ medido} & \textbf{$V_{\text{pp}}$} & \textbf{$V_{\max}$ (\texttt{Ma})} & \textbf{Cumplimiento} \\ \hline
+$100\text{ kHz}$ Open-Drain (PU int.) & $1.000\text{ ns}$ & $670{,}0\text{ ns}$ & $4{,}040\text{ V}$ & $3{,}480\text{ V}$ & Cumple (curva $RC$ lenta) \\ \hline
+$100\text{ kHz}$ \textit{Push-Pull} & $1.000\text{ ns}$ & $35{,}20\text{ ns}^{*}$ & $4{,}000\text{ V}$ & $3{,}800\text{ V}$ & \textbf{Cumple} (margen $96{,}5\%$) \\ \hline
+$400\text{ kHz}$ Open-Drain (PU int.) & $300\text{ ns}$ & $626{,}0\text{ ns}$ & $3{,}840\text{ V}$ & $3{,}240\text{ V}$ & \textbf{Incumple} ($2{,}09\times$ límite) \\ \hline
+$400\text{ kHz}$ \textit{Push-Pull} & $300\text{ ns}$ & $34{,}00\text{ ns}$ & $4{,}080\text{ V}$ & $3{,}480\text{ V}$ & \textbf{Cumple} (margen $88{,}7\%$) \\ \hline
+\end{tabular}}
+\vspace{0.1cm}
+\footnotesize{$^{*}$Comprobado también con cursores manuales ($\Delta x = 36{,}40\text{ ns}$).}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras/i2c_100k_od.png}
+        \caption{$100\text{ kHz}$, drenador abierto ($t_r = 670{,}0\text{ ns}$).}
+        \label{fig:i2c_100k_od}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras/i2c_100k_pp.png}
+        \caption{$100\text{ kHz}$, \textit{Push-Pull} ($t_r = 35{,}20\text{ ns}$).}
+        \label{fig:i2c_100k_pp}
+    \end{subfigure}
+    \\[0.35cm]
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras/i2c_400k_od.png}
+        \caption{$400\text{ kHz}$, drenador abierto ($t_r = 626{,}0\text{ ns}$).}
+        \label{fig:i2c_400k_od}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras/i2c_400k_pp.png}
+        \caption{$400\text{ kHz}$, \textit{Push-Pull} ($t_r = 34{,}00\text{ ns}$).}
+        \label{fig:i2c_400k_pp}
+    \end{subfigure}
+    \caption{Comparativa de \texttt{SCL} (Pmod JB pin 1) a $100\text{ kHz}$ y $400\text{ kHz}$ en drenador abierto y \textit{Push-Pull}.}
+    \label{fig:capturas_i2c}
+\end{figure}
+
+En drenador abierto (Figuras~\ref{fig:i2c_100k_od} y~\ref{fig:i2c_400k_od}) la señal sube con una curva $RC$ lenta que a $400\text{ kHz}$ ni siquiera estabiliza en $3{,}3\text{ V}$ durante $t_{\text{HIGH}} = 1{,}0\,\mu\text{s}$ ($626{,}0\text{ ns}$ frente al máximo de $300\text{ ns}$). En \textit{Push-Pull} (Figuras~\ref{fig:i2c_100k_pp} y~\ref{fig:i2c_400k_pp}) los flancos bajan a $34{,}0\text{--}35{,}2\text{ ns}$, muy cerca de los $34{,}6\text{ ns}$ calculados en el Capítulo 3.
+
+\section{Prueba 2: Medida Diferencial de la Etapa BTL y del Limitador \textit{VBAT}}
+
+Al ser una salida en puente (BTL) sin ninguna borna del altavoz a masa, no se puede poner la pinza de tierra de la sonda en el altavoz. Se usaron dos sondas $10\times$ (\texttt{CH1} en \texttt{OUT+} y \texttt{CH2} en \texttt{OUT-}, ambas masas al GND de la placa) y la operación $\text{MATH} = \text{CH1} - \text{CH2}$ ($5\text{ V/div}$, $2\text{ ms/div}$) sobre el tramo de mayor volumen de \texttt{STARWARS.WAV}.
+
+Con \texttt{VBAT} $= +5{,}0\text{ V}$, se midió una tensión máxima de carril en el \textit{Boost} de $V_{\max} = 10{,}20\text{ V}$. Después se barrió \texttt{AMP\_LEVEL} en cinco puntos (\texttt{01h}, \texttt{05h}, \texttt{0Ah}, \texttt{0Fh} y \texttt{14h}) con \texttt{SW[11] = '0'} (sin limitador) y \texttt{SW[11] = '1'} (limitador a $2{,}5\text{ V}_{\text{pk}}$ y $-16{,}5\text{ dB}$). Los datos aparecen en la Tabla~\ref{tab:resultados_btl} y las capturas de mayor ganancia en la Figura~\ref{fig:capturas_btl}.
+
+\begin{table}[H]
+\centering\footnotesize\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{3pt}
+\caption[Barrido experimental de la etapa de potencia BTL del TAS2110]{Barrido experimental de la etapa de potencia BTL del TAS2110 sobre altavoz de $8\,\Omega$ / $1\text{ W}$ (\texttt{VBAT} $= +5{,}0\text{ V}$, $V_{\text{boost}} = 10{,}20\text{ V}$).}
+\label{tab:resultados_btl}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{\texttt{AMP\_LVL}} & \textbf{$V_{\text{pk}}$} & \textbf{$P_{\text{RMS}}$} & \multicolumn{2}{c|}{\textbf{Sin limitador (\texttt{LIM=0})}} & \multicolumn{2}{c|}{\textbf{Con limitador (\texttt{LIM=1})}} & \textbf{Reducción} \\ \cline{4-7}
+(Hex) & nom. & teór. & \textbf{CH1/CH2 $V_{\text{pp}}$} & \textbf{CH1/CH2 $V_{\text{RMS}}$} & \textbf{CH1/CH2 $V_{\text{pp}}$} & \textbf{CH1/CH2 $V_{\text{RMS}}$} & \textbf{$V_{\text{pp}}$ máx.} \\ \hline
+\texttt{01h} & $3{,}76\text{ V}$ & $0{,}88\text{ W}$ & $15{,}20 / 15{,}00\text{ V}$ & $3{,}85 / 3{,}94\text{ V}$ & $14{,}80 / 14{,}60\text{ V}$ & $4{,}27 / 4{,}18\text{ V}$ & $-2{,}6\%$ \\ \hline
+\texttt{05h} & $4{,}74\text{ V}$ & $1{,}40\text{ W}$ & $15{,}60 / 15{,}60\text{ V}$ & $4{,}09 / 3{,}99\text{ V}$ & $14{,}80 / 14{,}80\text{ V}$ & $3{,}94 / 4{,}03\text{ V}$ & $-5{,}1\%$ \\ \hline
+\texttt{0Ah} & $6{,}32\text{ V}$ & $2{,}50\text{ W}$ & $14{,}80 / 15{,}20\text{ V}$ & $4{,}15 / 3{,}87\text{ V}$ & $15{,}20 / 15{,}40\text{ V}$ & $3{,}92 / 3{,}98\text{ V}$ & $+1{,}3\%$ \\ \hline
+\texttt{0Fh} & $8{,}43\text{ V}$ & $4{,}44\text{ W}$ & $17{,}00 / 22{,}40\text{ V}$ & $4{,}11 / 4{,}26\text{ V}$ & $14{,}80 / 14{,}80\text{ V}$ & $3{,}87 / 3{,}88\text{ V}$ & $\mathbf{-33{,}9\%}$ \\ \hline
+\texttt{14h} & $11{,}23\text{ V}$ & $7{,}88\text{ W}$ & $26{,}60 / 32{,}80\text{ V}$ & $5{,}58 / 5{,}11\text{ V}$ & $21{,}20 / 29{,}20\text{ V}$ & $4{,}23 / 4{,}61\text{ V}$ & $\mathbf{-11{,}0\%}^{*}$ \\ \hline
+\end{tabular}}
+\vspace{0.1cm}
+\footnotesize{$^{*}$En \texttt{14h}, la reducción en $V_{\text{RMS}}$ de \texttt{CH1} es del $-24{,}2\%$ (de $5{,}58\text{ V}$ a $4{,}23\text{ V}$).}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras/btl_0fh_sinlim.png}
+        \caption{\texttt{AMP\_LEVEL = 0Fh} ($8{,}43\text{ V}_{\text{pk}}$) sin limitador.}
+        \label{fig:btl_0fh_sinlim}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras/btl_0fh_conlim.png}
+        \caption{\texttt{AMP\_LEVEL = 0Fh} ($8{,}43\text{ V}_{\text{pk}}$) con limitador.}
+        \label{fig:btl_0fh_conlim}
+    \end{subfigure}
+    \\[0.35cm]
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras/btl_14h_sinlim.png}
+        \caption{\texttt{AMP\_LEVEL = 14h} ($11{,}23\text{ V}_{\text{pk}}$) sin limitador.}
+        \label{fig:btl_14h_sinlim}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras/btl_14h_conlim.png}
+        \caption{\texttt{AMP\_LEVEL = 14h} ($11{,}23\text{ V}_{\text{pk}}$) con limitador.}
+        \label{fig:btl_14h_conlim}
+    \end{subfigure}
+    \caption{Capturas diferenciales BTL (\texttt{CH1}: \texttt{OUT+}, \texttt{CH2}: \texttt{OUT-}, \texttt{MATH}: $\text{CH1}-\text{CH2}$, $5\text{ V/div}$, $2\text{ ms/div}$) en \texttt{0Fh} y \texttt{14h} sin limitador y con el \textit{VBAT Tracking Limiter} activado.}
+    \label{fig:capturas_btl}
+\end{figure}
+
+Entre \texttt{01h} y \texttt{0Ah} la señal conmutada se mantiene en $14{,}6\text{--}15{,}6\text{ V}_{\text{pp}}$ (carril de $10{,}2\text{ V}$ más picos inductivos de la bobina). A partir de \texttt{0Fh} sin limitador aparecen picos de $22{,}40\text{ V}_{\text{pp}}$ y en \texttt{14h} suben hasta $32{,}80\text{ V}_{\text{pp}}$ ($V_{\text{RMS}} = 5{,}58\text{ V}$). Al activar el limitador, en \texttt{0Fh} la excursión vuelve a quedarse plana en $14{,}80\text{ V}_{\text{pp}}$ ($-33{,}9\%$), y en \texttt{14h} $V_{\text{RMS}}$ baja de $5{,}58\text{ V}$ a $4{,}23\text{ V}$ ($-24{,}2\%$).
+
+\section{Prueba 3: Caracterización de Relojes \texorpdfstring{$I^2S$}{I2S} (\texttt{BCLK}/\texttt{LRCLK})}
+
+Con \texttt{CH1} en \texttt{i2s\_lrclk} (Pmod JB pin 4, disparo por flanco de subida) y \texttt{CH2} en \texttt{i2s\_bclk} (pin 3), se barrieron las siete posiciones de \texttt{SW[10:8]} manteniendo \texttt{LRCLK} en $48\text{ kHz}$ (\texttt{SW[7:6] = "01"}). Al estar activos los dos canales, el osciloscopio muestrea a $500\text{ MS/s}$ ($\Delta t_s = 2{,}0\text{ ns}$). La Tabla~\ref{tab:resultados_i2s} recoge las siete medidas y la Figura~\ref{fig:capturas_i2s} compara tres puntos representativos ($3{,}072$, $9{,}216$ y $24{,}576\text{ MHz}$).
+
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}
+\caption[Caracterización de las siete frecuencias de BCLK sintetizadas]{Caracterización experimental de las siete frecuencias de \texttt{BCLK} sintetizadas en \texttt{v2.1}/\texttt{v2.1.1} (Hanmatek DOS1102, 2 canales, $500\text{ MS/s}$, $\Delta t_s = 2{,}0\text{ ns}$).}
+\label{tab:resultados_i2s}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+\textbf{Cód. (\texttt{SW[10:8]})} & \textbf{$f_{\text{BCLK}}$ nom.} & \textbf{$f_{\text{BCLK}}$ med.} & \textbf{Desviación $\delta_f$} & \textbf{Ancho \texttt{PW}} & \textbf{$t_r$ (\texttt{BCLK})} & \textbf{$t_r$ (\texttt{LRCLK})} \\ \hline
+\texttt{01} (\texttt{000}/\texttt{001}) & $3{,}072\text{ MHz}$ & $3{,}072\text{ MHz}$ & $0{,}00\%$ & $164{,}0\text{ ns}$ & $42{,}00\text{ ns}$ & $46{,}00\text{ ns}$ \\ \hline
+\texttt{02} (\texttt{010}) & $4{,}608\text{ MHz}$ & $4{,}604\text{ MHz}$ & $-0{,}09\%$ & $109{,}2\text{ ns}$ & $21{,}60\text{ ns}$ & $46{,}00\text{ ns}$ \\ \hline
+\texttt{03} (\texttt{011}) & $6{,}144\text{ MHz}$ & $6{,}127\text{ MHz}$ & $-0{,}28\%$ & $84{,}80\text{ ns}$ & $19{,}20\text{ ns}$ & $48{,}00\text{ ns}$ \\ \hline
+\texttt{04} (\texttt{100}) & $9{,}216\text{ MHz}$ & $9{,}225\text{ MHz}$ & $+0{,}10\%$ & $54{,}40\text{ ns}$ & $13{,}60\text{ ns}$ & $45{,}60\text{ ns}$ \\ \hline
+\texttt{05} (\texttt{101}) & $12{,}288\text{ MHz}$ & $12{,}36\text{ MHz}$ & $+0{,}59\%$ & $42{,}40\text{ ns}$ & $19{,}60\text{ ns}$ & $41{,}60\text{ ns}$ \\ \hline
+\texttt{06} (\texttt{110}) & $18{,}432\text{ MHz}$ & $18{,}18\text{ MHz}$ & $-1{,}37\%$ & $28{,}60\text{ ns}$ & $21{,}80\text{ ns}$ & $34{,}60\text{ ns}$ \\ \hline
+\texttt{07} (\texttt{111}) & $24{,}576\text{ MHz}$ & $24{,}39\text{ MHz}$ & $-0{,}76\%$ & $22{,}60\text{ ns}$ & $9{,}20\text{ ns}$ & $41{,}80\text{ ns}$ \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras/i2s_bclk1_3m072.png}
+        \caption{\texttt{BCLK} $= 3{,}072\text{ MHz}$.}
+        \label{fig:i2s_bclk1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras/i2s_bclk4_9m216.png}
+        \caption{\texttt{BCLK} $= 9{,}225\text{ MHz}$.}
+        \label{fig:i2s_bclk4}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras/i2s_bclk7_24m576.png}
+        \caption{\texttt{BCLK} $= 24{,}39\text{ MHz}$.}
+        \label{fig:i2s_bclk7}
+    \end{subfigure}
+    \caption{Capturas de \texttt{LRCLK} (\texttt{CH1}) y \texttt{BCLK} (\texttt{CH2}) para $3{,}072$, $9{,}216$ y $24{,}576\text{ MHz}$. En todos los casos \texttt{LRCLK} conmuta en el flanco de bajada de \texttt{BCLK}.}
+    \label{fig:capturas_i2s}
+\end{figure}
+
+Las desviaciones medidas entran dentro del paso de muestreo del osciloscopio a $500\text{ MS/s}$ ($\pm 2{,}0\text{ ns}$; por ejemplo, $24{,}39\text{ MHz}$ equivale a $T = 41{,}0\text{ ns}$ frente a $40{,}69\text{ ns}$ nominales). En todas las capturas \texttt{LRCLK} cambia en el flanco de bajada de \texttt{BCLK}, como marca Philips $I^2S$~\cite{philips_i2s_spec}. A $18{,}432$ y $24{,}576\text{ MHz}$ (Figura~\ref{fig:i2s_bclk7}) los flancos se redondean y cae la amplitud por el filtro paso bajo de la resistencia de $200\,\Omega$ del Pmod y los cables de conexión.
+
+\section{Resultados de Implementación en FPGA (Vivado 2025.1)}
+
+Los informes \textit{post-route} se extrajeron de Vivado 2025.1 para la Artix-7. En la carpeta de \texttt{v2.1.1}, los informes guardados proceden del último \textit{checkpoint} compilado antes de cambiar la FIFO a doble reloj, por lo que las cifras de \texttt{v2.1 / v2.1.1*} corresponden al diseño \texttt{v2.1} completo (el paso a FIFO \textit{dual-clock} y dos biestables extra supone $< 0{,}2\%$ de LUTs\slash FFs y ningún bloque BRAM adicional).
+
+\subsection{Ocupación de Recursos}
+
+La Tabla~\ref{tab:recursos_fpga} muestra cómo evolucionan los recursos desde \texttt{Prueba1} (ROM en BRAM) hasta \texttt{v2.1 / v2.1.1*}, contando los dos núcleos ILA ($12{,}5$ BRAMs).
+
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{3.5pt}
+\caption{Evolución de recursos implementados en Xilinx Artix-7 \texttt{XC7A100T} (Vivado 2025.1).}
+\label{tab:recursos_fpga}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Versión} & \textbf{LUTs (63.400)} & \textbf{FFs (126.800)} & \textbf{BRAM total (135)} & \textbf{BRAM audio} & \textbf{DSPs (240)} & \textbf{IOB (210)} \\ \hline
+\texttt{Prueba1} (BRAM ROM) & $2.607\ (4{,}11\%)$ & $3.475\ (2{,}74\%)$ & $121{,}0\ (89{,}63\%)$ & $108{,}5$ & $0\ (0{,}00\%)$ & $31\ (14{,}76\%)$ \\ \hline
+\texttt{demo\_v1.0} (SD + 2~kB) & $3.935\ (6{,}21\%)$ & $4.548\ (3{,}59\%)$ & $13{,}0\ (9{,}63\%)$ & $0{,}5$ & $11\ (4{,}58\%)$ & $54\ (25{,}71\%)$ \\ \hline
+\texttt{demo\_v1.1} (SD + 16~kB) & $3.917\ (6{,}18\%)$ & $4.567\ (3{,}60\%)$ & $16{,}5\ (12{,}22\%)$ & $4{,}0$ & $11\ (4{,}58\%)$ & $54\ (25{,}71\%)$ \\ \hline
+\texttt{demo\_v2.0} (Multipista) & $4.127\ (6{,}51\%)$ & $4.709\ (3{,}71\%)$ & $16{,}5\ (12{,}22\%)$ & $4{,}0$ & $11\ (4{,}58\%)$ & $54\ (25{,}71\%)$ \\ \hline
+\textbf{\texttt{demo\_v2.1 / v2.1.1*}} & $\mathbf{4.184\ (6{,}60\%)}$ & $\mathbf{4.729\ (3{,}73\%)}$ & $\mathbf{16{,}5\ (12{,}22\%)}$ & $\mathbf{4{,}0}$ & $\mathbf{11\ (4{,}58\%)}$ & $\mathbf{65\ (30{,}95\%)}$ \\ \hline
+\end{tabular}}
+\end{table}
+
+El cambio a microSD con FIFO de $16\text{ kB}$ rebaja la BRAM total en un $86{,}36\%$ ($121{,}0 \to 16{,}5$) y la BRAM dedicada al audio en un $96{,}31\%$ ($108{,}5 \to 4{,}0$), con $0$ \textit{latches}, $5$ \texttt{BUFG} y $1$ \texttt{MMCM}.
+
+\subsection{Análisis Temporal Estático (STA)}
+
+La Tabla~\ref{tab:timing_fpga} recoge los márgenes temporales (\textit{slack}) tras el encaminado.
+
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}
+\caption{Resumen del análisis temporal estático (\textit{post-route}) en \texttt{v2.1 / v2.1.1*}.}
+\label{tab:timing_fpga}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Dominio / Comprobación} & \textbf{Frecuencia} & \textbf{WNS (\textit{Setup})} & \textbf{WHS (\textit{Hold})} & \textbf{Estado} \\ \hline
+\texttt{sys\_clk\_pin} (Sistema) & $100{,}000\text{ MHz}$ & $+3{,}838\text{ ns}$ & $+0{,}051\text{ ns}$ & \textbf{Cumple} (0 fallos) \\ \hline
+\texttt{clk\_out1} (Audio MMCM) & $147{,}464\text{ MHz}$ & $+0{,}362\text{ ns}$ & $+0{,}062\text{ ns}$ & \textbf{Cumple} (0 fallos) \\ \hline
+\texttt{clk\_out2} (SD/FAT32 MMCM) & $49{,}877\text{ MHz}$ & $+1{,}793\text{ ns}$ & $+0{,}056\text{ ns}$ & \textbf{Cumple} (0 fallos) \\ \hline
+\texttt{TCK} (Depuración JTAG/ILA) & $30{,}303\text{ MHz}$ & $+25{,}571\text{ ns}$ & $+0{,}104\text{ ns}$ & \textbf{Cumple} (0 fallos) \\ \hline
+\textit{Pulse Width} global (\texttt{WPWS}) & Todos & \multicolumn{2}{c|}{$\text{WPWS} = +2{,}891\text{ ns}$ ($\text{TPWS} = 0\text{ ns}$)} & \textbf{Cumple} (0 fallos) \\ \hline
+Cruces inter-reloj sin restricción XDC & Asíncronos & $-7{,}093\text{ ns}$ ($1.158$ pts) & $+0{,}051\text{ ns}$ (0 fallos) & Analizado en Cap. 5 \\ \hline
+\end{tabular}}
+\end{table}
+
+Todos los caminos dentro de cada dominio de reloj, el \textit{hold} ($\text{THS} = 0\text{ ns}$) y el ancho de pulso cumplen sin fallos. Los $1.158$ extremos con \textit{setup} negativo pertenecen a cruces entre relojes sin restricciones en el XDC: $1.103$ vienen de \texttt{amp\_active\_reg} ($100\text{ MHz}$) atacando pines \texttt{CLR} del dominio SD ($49{,}877\text{ MHz}$), $53$ corresponden a señales de audio entre $49{,}877$ y $147{,}464\text{ MHz}$ (corregidas en el RTL de \texttt{v2.1.1}) y $2$ a la captura de \texttt{i2s\_dout} en \texttt{ILA1}.
+
+\subsection{Estimación de Potencia en Chip}
+
+La Tabla~\ref{tab:potencia_fpga} compara la potencia estimada por Vivado ($25{,}0\,^\circ\text{C}$ ambiente, $\theta_{JA} = 4{,}6\,^\circ\text{C/W}$) entre \texttt{Prueba1} y la arquitectura final.
+
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{5pt}
+\caption[Desglose de potencia en chip estimado en Vivado 2025.1]{Desglose de potencia en chip estimado en Vivado 2025.1 (Artix-7).}
+\label{tab:potencia_fpga}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Componente de Potencia} & \textbf{\texttt{Prueba1} (BRAM)} & \textbf{\texttt{v2.1 / v2.1.1*}} & \textbf{Peso sobre dinámica (\texttt{v2.1})} \\ \hline
+MMCM (\texttt{clk\_wiz\_0}) & $0{,}120\text{ W}$ & $0{,}111\text{ W}$ & $71{,}2\%$ \\ \hline
+Red de relojes (\textit{Clocks}) & $0{,}016\text{ W}$ & $0{,}021\text{ W}$ & $13{,}5\%$ \\ \hline
+Bloques de E/S (\textit{I/O}) & $0{,}008\text{ W}$ & $0{,}009\text{ W}$ & $5{,}8\%$ \\ \hline
+Señales y enrutamiento & $0{,}005\text{ W}$ & $0{,}005\text{ W}$ & $3{,}2\%$ \\ \hline
+Memoria BRAM & $0{,}018\text{ W}$ & $0{,}005\text{ W}$ & $3{,}2\%$ \\ \hline
+Lógica combinacional/secuencial & $0{,}005\text{ W}$ & $0{,}004\text{ W}$ & $2{,}6\%$ \\ \hline
+Bloques DSP & $0{,}000\text{ W}$ & $< 0{,}001\text{ W}$ & $< 0{,}6\%$ \\ \hline
+\textbf{Potencia dinámica total} & $\mathbf{0{,}173\text{ W}}$ & $\mathbf{0{,}156\text{ W}}$ & $\mathbf{100{,}0\%}$ \\ \hline
+Potencia estática del dispositivo & $0{,}098\text{ W}$ & $0{,}098\text{ W}$ & --- \\ \hline
+\textbf{Potencia total en chip / $T_J$} & $\mathbf{0{,}271\text{ W}}\ (26{,}3\,^\circ\text{C})$ & $\mathbf{0{,}254\text{ W}}\ (26{,}2\,^\circ\text{C})$ & --- \\ \hline
+\end{tabular}}
+\end{table}
+
+Pese a añadir el lector SD, FAT32 y el reloj de $147{,}46\text{ MHz}$, el consumo baja $17\text{ mW}$ ($-6{,}3\%$) frente a \texttt{Prueba1}, sobre todo porque la potencia en BRAM cae de $18\text{ mW}$ a $5\text{ mW}$ al pasar de $108{,}5$ bloques a solo $4{,}0$.

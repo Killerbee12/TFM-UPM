@@ -1,0 +1,18 @@
+\chapter*{Resumen}
+\addcontentsline{toc}{chapter}{Resumen}
+
+Este Trabajo Fin de Máster aborda el diseño, la implementación en hardware y la caracterización en laboratorio de un sistema autónomo de reproducción de audio digital y control de señalización óptica sobre una FPGA Xilinx Artix-7 (\texttt{XC7A100T-1CSG324C}, placa Digilent Nexys 4 DDR). Toda la gestión de almacenamiento, protocolos de comunicación y temporización se ejecuta íntegramente en lógica síncrona dedicada, sin microcontrolador externo, atacando una placa prototipo con un amplificador digital Clase-D Texas Instruments TAS2110 (altavoz de $8\text{ }\Omega$ y $1\text{ W}$) y una tira de 16 LEDs RGB APA102.
+
+El desarrollo se ha llevado a cabo de forma incremental. Partiendo de una versión base con audio PCM almacenado en memoria interna BRAM ROM ($160.000$ muestras, $\approx 3{,}33\text{ s}$), se migró a un subsistema con almacenamiento en tarjeta microSDXC de $128\text{ GB}$ mediante interfaz SD nativa de 1 bit, con motor hardware del sistema de archivos FAT16/FAT32 para reproducción multipista y desacoplo temporal mediante una memoria FIFO de $16\text{ kB}$. Esta transición redujo en un $96{,}3\%$ la memoria BRAM dedicada al audio (de $108{,}5$ a $4{,}0$ bloques), permitiendo almacenar horas de audio PCM sin comprimir ($16\text{ bits}$ a $48\text{ kHz}$).
+
+La arquitectura final integra tres dominios de reloj sintetizados mediante MMCM ($100\text{ MHz}$ de sistema, $49{,}88\text{ MHz}$ para el lector SD/FAT32 y $147{,}46\text{ MHz}$ para el subsistema de audio) y comprende:
+\begin{enumerate}
+    \item \textbf{Subsistema SD/FAT32 y búfer FIFO:} Inicialización completa de tarjetas SDHC\slash SDXC (\texttt{CMD0}--\texttt{CMD17} con CRC-7 hardware), recorrido de MBR, DBR, directorio raíz y tabla FAT con selección de pistas, y control de flujo por umbral programable (\texttt{prog\_full} a $15.000\text{ bytes}$) con migración a arquitectura FIFO de doble reloj.
+    \item \textbf{Controlador maestro $I^2C$ y transmisor $I^2S$ configurables:} Máquina de estados $I^2C$ en \textit{Fast-Mode} ($400\text{ kHz}$) para programar 24 registros del TAS2110, junto a un transmisor $I^2S$ capaz de generar dinámicamente 7 frecuencias de \texttt{BCLK} ($3{,}072$ a $24{,}576\text{ MHz}$) y 4 frecuencias de \texttt{LRCLK} ($24$ a $192\text{ kHz}$) desde los interruptores de la placa.
+    \item \textbf{Controlador óptico APA102 y telemetría local:} Transmisor serie síncrono de dos hilos a $100\text{ kHz}$ para 16 LEDs en cascada, display de 7 segmentos multiplexado a $125\text{ Hz}$ y diagnóstico en tiempo real sobre los 16 LEDs de la placa.
+\end{enumerate}
+
+La validación del sistema combina depuración interna con Vivado ILA y caracterización física con osciloscopio digital (Hanmatek DOS1102). Se demuestra experimentalmente la necesidad de operar la línea \texttt{SCL} en topología \textit{Push-Pull} frente a drenador abierto ($t_r = 34\text{--}36\text{ ns}$ frente a $626\text{--}670\text{ ns}$ a $400$ y $100\text{ kHz}$), se caracteriza de forma diferencial la etapa de potencia BTL verificando el convertidor \textit{Boost} a $10{,}20\text{ V}$ y el efecto del limitador interno en el barrido de ganancia ($3{,}76$ a $11{,}23\text{ V}_{\text{pk}}$), y se valida la generación de relojes $I^2S$. El diseño completo ocupa el $6{,}60\%$ de las LUTs, el $3{,}73\%$ de los registros y el $12{,}22\%$ de la BRAM total de la Artix-7, con una potencia estimada en chip de $0{,}254\text{ W}$, dejando la capa física validada para su futura integración con un microcontrolador anfitrión.
+
+\vspace{0.6cm}
+\textbf{Palabras clave:} FPGA, Xilinx Artix-7, Audio Digital, $I^2C$, $I^2S$, TAS2110, MicroSD, FAT32, FIFO, APA102, VHDL, Verilog, ILA, Caracterización Hardware.

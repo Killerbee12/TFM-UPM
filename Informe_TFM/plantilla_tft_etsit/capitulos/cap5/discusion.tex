@@ -1,0 +1,53 @@
+\raggedbottom
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+\section{Cumplimiento de los Objetivos Planteados}
+
+La Tabla~\ref{tab:evaluacion_objetivos} resume el grado de cumplimiento de cada objetivo del Capítulo 1 según los datos medidos en laboratorio y en Vivado.
+
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{4pt}
+\caption{Balance de cumplimiento respecto a los objetivos específicos del TFM.}
+\label{tab:evaluacion_objetivos}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|p{4.5cm}|p{6.5cm}|c|}
+\hline
+\textbf{Obj.} & \textbf{Alcance planteado} & \textbf{Evidencia experimental / implementación} & \textbf{Estado} \\ \hline
+\textbf{O1} & \raggedright Controlador $I^2C$, tono interno 1~kHz y caracterización física. & \raggedright Tono de 1~kHz validado en Fase 1; paso a $400\text{ kHz}$ \textit{Push-Pull} con $t_r = 34{,}0\text{ ns}$ (margen $88{,}7\%$ sobre UM10204); 24 registros dinámicos. & \textbf{Cumplido} \\ \hline
+\textbf{O2} & \raggedright Almacenamiento SD 1 bit, FAT32 multipista y FIFO elástica. & \raggedright MicroSDXC $128\text{ GB}$ inicializada (\texttt{CMD0}--\texttt{CMD17}), 3 pistas WAV sin \textit{underruns}, relación $5{,}42\times$, reducción BRAM audio del $96{,}31\%$. & \textbf{Cumplido} \\ \hline
+\textbf{O3} & \raggedright Transmisor $I^2S$ configurable y caracterización BTL + limitador. & \raggedright 7 frecuencias \texttt{BCLK} ($3{,}072$--$24{,}576\text{ MHz}$) medidas; \textit{Boost} a $10{,}20\text{ V}$; reducción $V_{\text{pp}}$ del $33{,}9\%$ en \texttt{0Fh} y $V_{\text{RMS}}$ del $24{,}2\%$ en \texttt{14h}. & \textbf{Cumplido} \\ \hline
+\textbf{O4} & \raggedright Interfaz óptica APA102, display 7-seg y diagnóstico local. & \raggedright 16 LEDs APA102 en cascada a $100\text{ kHz}$, refresco 7-seg a $125\text{ Hz}$ y telemetría en 16 LEDs de placa operativos. & \textbf{Cumplido} \\ \hline
+\textbf{O5} & \raggedright Análisis de recursos, potencia y cierre temporal (CDC). & \raggedright $6{,}60\%$ LUTs, $3{,}73\%$ FFs, $0{,}254\text{ W}$; 0 fallos intra-reloj; FIFO \textit{dual-clock} implementada en RTL \texttt{v2.1.1} (pendiente cierre XDC final). & \textbf{Parcial}$^{*}$ \\ \hline
+\end{tabular}}
+\vspace{0.1cm}
+\footnotesize{$^{*}$Todos los dominios síncronos cumplen con \textit{slack} positivo; queda pendiente recompilar \texttt{impl\_1} tras los cambios CDC de \texttt{v2.1.1} y sincronizar el reset \texttt{sd\_rstn}.}
+\end{table}
+
+\section{Ventajas, Inconvenientes y Compromisos del Diseño}
+
+\subsection{Bus \texorpdfstring{$I^2C$}{I2C} en \textit{Push-Pull} frente a Drenador Abierto}
+La Prueba 1 confirma que sin resistencias \textit{pull-up} externas en el Pmod no es posible trabajar a $400\text{ kHz}$ en drenador abierto: el \textit{pull-up} interno de la Artix-7 deja un tiempo de subida de $626{,}0\text{ ns}$, más del doble de los $300\text{ ns}$ permitidos por UM10204~\cite{nxp_i2c_specification}.
+
+Excitar \texttt{SCL} en \textit{Push-Pull} (y \texttt{SDA} salvo en \texttt{CHECK\_ACK}) resuelve el problema sin añadir hardware externo, reduciendo $t_r$ a $34{,}0\text{ ns}$ sin riesgo eléctrico porque el TAS2110 es el único esclavo y no hace \textit{clock stretching}. La contrapartida es que esta solución deja de ser válida en un bus compartido con varios maestros o con esclavos que retengan \texttt{SCL}: en ese escenario habría que volver a drenador abierto y soldar \textit{pull-ups} externos de $2{,}2\text{--}4{,}7\text{ k}\Omega$ a $3{,}3\text{ V}$~\cite{ti_slva689a_i2c_pullup}.
+
+\subsection{MicroSD\slash FAT32 frente a Audio en BRAM}
+Pasar de la ROM interna (\texttt{Prueba1}) a la microSD con FIFO de $16\text{ kB}$ elimina la limitación de $3{,}33\text{ s}$ fijos en compilación y recorta un $96{,}31\%$ la BRAM de audio ($108{,}5 \to 4{,}0$) y $17\text{ mW}$ de potencia total. El coste en lógica es pequeño ($+1.577$ LUTs y $11$ DSPs para direccionamiento de clústeres). Aunque el bus SD corre en 1 bit a $4{,}16\text{ MHz}$, su ancho de banda es $5{,}42$ veces mayor que el consumo del audio mono ($96\text{ kB/s}$), y el margen de $170{,}6\text{ ms}$ de la FIFO absorbe sin problemas las latencias internas de la FTL~\cite{shin2021_reducing_ssd_latency}.
+
+\subsection{Potencia BTL, Límites Térmicos y Limitador \textit{VBAT}}
+En la Prueba 2 se ve que, hasta \texttt{0Ah}, el carril \textit{Boost} ($10{,}20\text{ V}$) mantiene margen suficiente. Al subir a \texttt{0Fh} y \texttt{14h} sin limitador, la tensión pico a pico salta a $22{,}4\text{--}32{,}8\text{ V}_{\text{pp}}$ por los picos inductivos de la bobina, superando con creces el límite de $1\text{ W}$ del altavoz~\cite{iec_60268_5} y llevando el integrado hacia su corte térmico ($140\,^\circ\text{C}$).
+
+Al activar el limitador ($2{,}5\text{ V}_{\text{pk}}$, $-16{,}5\text{ dB}$), \texttt{0Fh} queda plano en $14{,}80\text{ V}_{\text{pp}}$ ($-33{,}9\%$) y en \texttt{14h} la tensión eficaz cae un $24{,}2\%$. Aun así, en \texttt{14h} $V_{\text{RMS}}$ sigue en $4{,}23\text{--}4{,}61\text{ V}$ (por encima de los $2{,}83\text{ V}_{\text{RMS}}$ correspondientes a $1\text{ W}$ sobre $8\,\Omega$). Esto indica que el limitador protege muy bien frente a transitorios, pero el ajuste correcto para uso continuo sigue siendo \texttt{AMP\_LEVEL = 01h} ($3{,}76\text{ V}_{\text{pk}}$, $0{,}88\text{ W}$).
+
+\section{Limitaciones Detectadas}
+
+Las pruebas de laboratorio y el análisis en Vivado dejan cuatro puntos claros de mejora:
+
+\begin{enumerate}
+    \item \textbf{Pérdida de integridad en Pmod por encima de $12\text{ MHz}$:} Hasta $12{,}288\text{ MHz}$ el reloj \texttt{BCLK} mantiene flancos limpios, pero a $18{,}432$ y $24{,}576\text{ MHz}$ (Figura~\ref{fig:i2s_bclk7}) la señal se redondea y pierde amplitud. El límite no está dentro de la FPGA (el dominio de $147{,}464\text{ MHz}$ cierra con $\text{WNS} = +0{,}362\text{ ns}$), sino en las resistencias serie de $200\,\Omega$ del Pmod junto a la capacidad de los cables puente. Para trabajar de forma fiable a $24{,}576\text{ MHz}$ haría falta una conexión directa corta con plano de masa.
+    
+    \item \textbf{Combinación extrema $K_{\text{dyn}} = 16$:} Con \texttt{BCLK} $= 3{,}072\text{ MHz}$ y \texttt{LRCLK} $= 192\text{ kHz}$ solo caben $8$ ciclos por canal, por lo que se trunca la palabra PCM de 16\slash 24 bits. En una versión definitiva convendría impedir por hardware cualquier selección con $K_{\text{dyn}} < 64$.
+    
+    \item \textbf{Cierre temporal CDC y peso de los ILA:} Los $53$ caminos asíncronos de audio detectados en \texttt{v2.1} ya están corregidos en el RTL de \texttt{v2.1.1} (FIFO de doble reloj y sincronizador \texttt{ASYNC\_REG}), pero faltan dos pasos para cerrar el \textit{timing} al $100\%$: poner un puente de reset sincronizado en \texttt{sd\_rstn} (eliminando los $1.103$ caminos desde \texttt{amp\_active\_reg} a los pines \texttt{CLR} del bloque SD) con sus restricciones XDC, y lanzar de nuevo la implementación en Vivado. Además, los dos ILA consumen $12{,}5$ de las $16{,}5$ BRAMs; al quitarlos en una compilación final la ocupación de BRAM bajaría al $2{,}96\%$ ($4{,}0$ bloques).
+    
+    \item \textbf{Control $I^2C$ sin lectura de \texttt{NACK} y FAT32 con nombres fijos:} El bloque \texttt{tas2110\_i2c\_ctrl.vhd} libera \texttt{SDA} en \texttt{CHECK\_ACK} pero no comprueba si hubo \texttt{NACK} ni lee registros de estado del TAS2110. Por su parte, \texttt{sd\_file\_reader.v} busca tres nombres SFN 8.3 fijados en código y asume siempre PCM de $16\text{ bits}$ a $48\text{ kHz}$ mono sin leer la cabecera WAV.
+\end{enumerate}

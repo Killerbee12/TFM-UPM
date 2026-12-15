@@ -1,0 +1,81 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{Resumen}{II}{chapter*.2}%
+\contentsline {chapter}{Agradecimientos}{IV}{chapter*.3}%
+\contentsline {chapter}{Lista de acrónimos}{IX}{chapter*.7}%
+\contentsline {chapter}{\numberline {1}Introducción y objetivos}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Introducción y Motivación}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Objetivos del Proyecto}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Planificación y Evolución Incremental}{3}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Estructura del Documento}{4}{section.1.4}%
+\contentsline {chapter}{\numberline {2}Estado del arte}{6}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Dispositivos FPGA y Plataformas de Desarrollo}{6}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}FPGAs frente a Microcontroladores y ASICs}{6}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Familia AMD\slash Xilinx 7-Series y Artix-7 \texttt {XC7A100T}}{6}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}Placa Digilent Nexys 4 DDR y Entorno Vivado}{7}{subsection.2.1.3}%
+\contentsline {section}{\numberline {2.2}Audio Digital y Amplificador Clase-D TAS2110}{7}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Buses de Audio y Control: $I^2S$ e $I^2C$}{7}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Amplificador Texas Instruments TAS2110}{8}{subsection.2.2.2}%
+\contentsline {section}{\numberline {2.3}Tarjetas MicroSD y Sistema de Archivos FAT32}{8}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Estándar SD, Memoria NAND Flash y Modos de Bus}{8}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Sistema de Archivos FAT32}{8}{subsection.2.3.2}%
+\contentsline {section}{\numberline {2.4}LEDs APA102 y Placa Prototipo \texttt {FKR917XB\_A0}}{9}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}LEDs RGB de Dos Hilos (APA102)}{9}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Placa Prototipo \texttt {FKR917XB\_A0}}{9}{subsection.2.4.2}%
+\contentsline {chapter}{\numberline {3}Materiales y métodos}{10}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Arquitectura General del Sistema y Dominios de Reloj}{10}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Distribución de Dominios de Reloj (Clock Domains)}{10}{subsection.3.1.1}%
+\contentsline {subsection}{\numberline {3.1.2}Conexiones Físicas, Pines XDC y Controles de Placa}{10}{subsection.3.1.2}%
+\contentsline {section}{\numberline {3.2}Subsistema de Almacenamiento Masivo en Tarjeta SD}{11}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Características del Medio de Almacenamiento y Capa Física Interna}{11}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Interfaz en Modo SD Nativo de 1 Bit frente a Modo SPI}{12}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Estructura de la Trama de Comandos (52 bits) y Generación de CRC-7}{12}{subsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.2.4}Secuencia de Inicialización de la Tarjeta SD}{13}{subsection.3.2.4}%
+\contentsline {subsection}{\numberline {3.2.5}Lectura Síncrona de Sectores (\texttt {CMD17}) y Vuelco Directo a FIFO}{14}{subsection.3.2.5}%
+\contentsline {section}{\numberline {3.3}Sistema de Archivos FAT32 y Acceso a Pistas de Audio}{15}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Justificación del Formato FAT32 y Audio PCM sin Compresión (WAV)}{15}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Estructuras de Datos del Estándar FAT32 de Microsoft}{15}{subsection.3.3.2}%
+\contentsline {subsubsection}{Sector de Arranque (DBR) y Bloque de Parámetros del BIOS (BPB)}{15}{section*.12}%
+\contentsline {subsubsection}{Entrada de Directorio de 32 Bytes (\textit {Directory Entry})}{16}{section*.14}%
+\contentsline {subsection}{\numberline {3.3.3}Navegación Lógica y Búsqueda de Pistas en la FPGA}{16}{subsection.3.3.3}%
+\contentsline {section}{\numberline {3.4}Análisis de Ancho de Banda, Desacoplo de Tasas y FIFO Elástica}{17}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Cálculos Formales de Velocidad y Tiempos de Transferencia}{17}{subsection.3.4.1}%
+\contentsline {subsubsection}{1. Tasa de Consumo de Audio ($I^2S$)}{17}{section*.16}%
+\contentsline {subsubsection}{2. Tasa de Entrega de la Tarjeta SD}{17}{section*.17}%
+\contentsline {subsubsection}{3. Relación de Velocidades}{17}{section*.18}%
+\contentsline {subsection}{\numberline {3.4.2}Dinámica de la FIFO Streaming y Control de Flujo (\texttt {prog\_full})}{18}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}Cruce de Dominios de Reloj (CDC) en \texttt {v2.1.1}}{18}{subsection.3.4.3}%
+\contentsline {section}{\numberline {3.5}Canal de Audio Digital y Modulación $I^2S$}{19}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Extractor Síncrono PCM (\texttt {audio\_player.vhd})}{19}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Transmisor $I^2S$ Configurable (\texttt {i2s\_transceiver.vhd})}{19}{subsection.3.5.2}%
+\contentsline {section}{\numberline {3.6}Controlador Maestro $I^2C$ y Amplificador TAS2110}{19}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Uso de \textit {Push-Pull} en el Bus $I^2C$}{20}{subsection.3.6.1}%
+\contentsline {subsection}{\numberline {3.6.2}Validación Inicial con el Generador de Tonos Interno (1~kHz, Página 2)}{20}{subsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.6.3}Secuencia de Configuración $I^2S$ (24 Registros) y Protección del Altavoz}{21}{subsection.3.6.3}%
+\contentsline {section}{\numberline {3.7}Controlador Serie de LEDs APA102 y Display 7 Segmentos}{21}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Topología en Cascada (\textit {Daisy-Chain}) y Transmisión Serie}{21}{subsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.7.2}Transmisor Serie Síncrono de Dos Hilos (\texttt {apa102\_ctrl.vhd})}{22}{subsection.3.7.2}%
+\contentsline {subsection}{\numberline {3.7.3}Multiplexación del Display de 7 Segmentos (\texttt {top\_system.vhd})}{23}{subsection.3.7.3}%
+\contentsline {section}{\numberline {3.8}Análisis Forense y Resolución de Bugs Críticos en Demo v2.0}{24}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Mapeo de Diagnóstico y Telemetría en Hardware}{25}{section.3.9}%
+\contentsline {chapter}{\numberline {4}Experimentos y resultados}{26}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Montaje de Laboratorio y Validación Funcional}{26}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Prueba 1: Medidas Eléctricas en el Bus $I^2C$}{26}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Prueba 2: Medida Diferencial de la Etapa BTL y del Limitador \textit {VBAT}}{28}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Prueba 3: Caracterización de Relojes $I^2S$ (\texttt {BCLK}/\texttt {LRCLK})}{29}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Resultados de Implementación en FPGA (Vivado 2025.1)}{30}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Ocupación de Recursos}{30}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Análisis Temporal Estático (STA)}{31}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}Estimación de Potencia en Chip}{31}{subsection.4.5.3}%
+\contentsline {chapter}{\numberline {5}Discusión}{33}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Cumplimiento de los Objetivos Planteados}{33}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Ventajas, Inconvenientes y Compromisos del Diseño}{34}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Bus $I^2C$ en \textit {Push-Pull} frente a Drenador Abierto}{34}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}MicroSD\slash FAT32 frente a Audio en BRAM}{34}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Potencia BTL, Límites Térmicos y Limitador \textit {VBAT}}{34}{subsection.5.2.3}%
+\contentsline {section}{\numberline {5.3}Limitaciones Detectadas}{34}{section.5.3}%
+\contentsline {chapter}{\numberline {6}Conclusiones y líneas futuras}{36}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Conclusiones}{36}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Líneas futuras}{36}{section.6.2}%
+\contentsline {chapter}{Bibliograf\'{\i }a}{37}{chapter*.32}%
+\contentsline {chapter}{Anexo A: Aspectos éticos, económicos, sociales y ambientales}{39}{chapter*.33}%
+\contentsline {chapter}{Anexo B: Presupuesto económico}{40}{chapter*.34}%
