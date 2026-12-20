@@ -14,7 +14,7 @@ Antes de las medidas de detalle se comprobó el funcionamiento completo de cada 
 
 \section{Prueba 1: Medidas Eléctricas en el Bus \texorpdfstring{$I^2C$}{I2C}}
 
-Se midió la línea \texttt{SCL} en el pin 1 del Pmod JB (\texttt{D14}) con sonda $10\times$, disparo \textit{Single} en flanco de subida ($1{,}0\text{--}1{,}2\text{ V}$) y monocanal a $1\text{ GSa/s}$. Se compararon $100\text{ kHz}$ y $400\text{ kHz}$ bajo dos configuraciones: drenador abierto usando únicamente el \textit{pull-up} interno de la FPGA y salida activa \textit{Push-Pull}. La Tabla~\ref{tab:resultados_i2c} resume las lecturas frente a los límites de UM10204~\cite{nxp_i2c_specification}, y la Figura~\ref{fig:capturas_i2c} muestra las cuatro capturas.
+Se caracterizó el flanco de subida del bus $I^2C$ (medido del $10\%$ al $90\%$ por el osciloscopio, criterio aún más exigente que el intervalo $30\%\text{--}70\%$ de la norma) sobre el pin 1 del Pmod JB (\texttt{D14}, \texttt{SCL}) con sonda $10\times$, disparo \textit{Single} ($1{,}0\text{--}1{,}2\text{ V}$) y monocanal a $1\text{ GSa/s}$. Se compararon $100\text{ kHz}$ y $400\text{ kHz}$ bajo dos configuraciones: drenador abierto usando únicamente el \textit{pull-up} interno de la FPGA (equivalente al comportamiento del flanco débil de liberación, como el del pulso de \texttt{ACK}) y salida activa \textit{Push-Pull}. La Tabla~\ref{tab:resultados_i2c} resume las lecturas frente a los límites de NXP UM10204~\cite{nxp_i2c_specification}, y la Figura~\ref{fig:capturas_i2c} muestra las cuatro capturas.
 
 \begin{table}[H]
 \centering\small\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}
@@ -23,11 +23,11 @@ Se midió la línea \texttt{SCL} en el pin 1 del Pmod JB (\texttt{D14}) con sond
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{|l|c|c|c|c|c|}
 \hline
-\textbf{Modo y Topología} & \textbf{$t_{r,\max}$ norma} & \textbf{$t_r$ medido} & \textbf{$V_{\text{pp}}$} & \textbf{$V_{\max}$ (\texttt{Ma})} & \textbf{Cumplimiento} \\ \hline
-$100\text{ kHz}$ Open-Drain (PU int.) & $1.000\text{ ns}$ & $670{,}0\text{ ns}$ & $4{,}040\text{ V}$ & $3{,}480\text{ V}$ & Cumple (curva $RC$ lenta) \\ \hline
-$100\text{ kHz}$ \textit{Push-Pull} & $1.000\text{ ns}$ & $35{,}20\text{ ns}^{*}$ & $4{,}000\text{ V}$ & $3{,}800\text{ V}$ & \textbf{Cumple} (margen $96{,}5\%$) \\ \hline
-$400\text{ kHz}$ Open-Drain (PU int.) & $300\text{ ns}$ & $626{,}0\text{ ns}$ & $3{,}840\text{ V}$ & $3{,}240\text{ V}$ & \textbf{Incumple} ($2{,}09\times$ límite) \\ \hline
-$400\text{ kHz}$ \textit{Push-Pull} & $300\text{ ns}$ & $34{,}00\text{ ns}$ & $4{,}080\text{ V}$ & $3{,}480\text{ V}$ & \textbf{Cumple} (margen $88{,}7\%$) \\ \hline
+\textbf{Modo y Topología} & \textbf{$t_r$ norma UM10204} & \textbf{$t_r$ medido} & \textbf{$V_{\text{pp}}$} & \textbf{$V_{\max}$ (\texttt{Ma})} & \textbf{Cumplimiento} \\ \hline
+$100\text{ kHz}$ Open-Drain (PU int.) & $\le 1.000\text{ ns}$ & $670{,}0\text{ ns}$ & $4{,}040\text{ V}$ & $3{,}480\text{ V}$ & Cumple (curva $RC$ lenta) \\ \hline
+$100\text{ kHz}$ \textit{Push-Pull} & $\le 1.000\text{ ns}$ & $35{,}20\text{ ns}^{*}$ & $4{,}000\text{ V}$ & $3{,}800\text{ V}$ & \textbf{Cumple} (margen $96{,}5\%$) \\ \hline
+$400\text{ kHz}$ Open-Drain (PU int.) & $20\text{--}300\text{ ns}$ & $626{,}0\text{ ns}$ & $3{,}840\text{ V}$ & $3{,}240\text{ V}$ & \textbf{Incumple} ($2{,}09\times$ límite) \\ \hline
+$400\text{ kHz}$ \textit{Push-Pull} & $20\text{--}300\text{ ns}$ & $34{,}00\text{ ns}$ & $4{,}080\text{ V}$ & $3{,}480\text{ V}$ & \textbf{Cumple} (margen $88{,}7\%$) \\ \hline
 \end{tabular}}
 \vspace{0.1cm}
 \footnotesize{$^{*}$Comprobado también con cursores manuales ($\Delta x = 36{,}40\text{ ns}$).}
@@ -66,7 +66,7 @@ $400\text{ kHz}$ \textit{Push-Pull} & $300\text{ ns}$ & $34{,}00\text{ ns}$ & $4
     \label{fig:capturas_i2c}
 \end{figure}
 
-En drenador abierto (Figuras~\ref{fig:i2c_100k_od} y~\ref{fig:i2c_400k_od}) la señal sube con una curva $RC$ lenta ($670{,}0\text{ ns}$ a $100\text{ kHz}$, consistente con la capacidad efectiva de $\approx 49{,}4\text{ pF}$ deducida en el Capítulo 3) que a $400\text{ kHz}$ ni siquiera estabiliza en $3{,}3\text{ V}$ durante $t_{\text{HIGH}} = 1{,}0\,\mu\text{s}$ ($626{,}0\text{ ns}$ frente al máximo de $300\text{ ns}$). En \textit{Push-Pull} (Figuras~\ref{fig:i2c_100k_pp} y~\ref{fig:i2c_400k_pp}) los flancos bajan a $34{,}0\text{--}35{,}2\text{ ns}$, cumpliendo con amplio margen en ambos modos.
+En drenador abierto (Figuras~\ref{fig:i2c_100k_od} y~\ref{fig:i2c_400k_od}) la señal sube con una curva $RC$ lenta ($670{,}0\text{ ns}$ a $100\text{ kHz}$, consistente con la capacidad efectiva de $40\text{--}50\text{ pF}$ deducida en el Capítulo 3) que a $400\text{ kHz}$ ni siquiera estabiliza en $3{,}3\text{ V}$ durante $t_{\text{HIGH}} = 1{,}0\,\mu\text{s}$ ($626{,}0\text{ ns}$ frente al máximo de $300\text{ ns}$). En \textit{Push-Pull} (Figuras~\ref{fig:i2c_100k_pp} y~\ref{fig:i2c_400k_pp}) los flancos bajan a $34{,}0\text{--}35{,}2\text{ ns}$, cumpliendo tanto el mínimo ($20\text{ ns}$) como el máximo ($300\text{ ns}$) de \textit{Fast-Mode} con amplio margen.
 
 \section{Prueba 2: Medida Diferencial de la Etapa BTL y del Limitador \textit{VBAT}}
 

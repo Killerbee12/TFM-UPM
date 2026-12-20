@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.15)  15 DEC 2026 19:32
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.15)  20 DEC 2026 11:32
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -482,7 +482,7 @@ Package hyperref Info: Link coloring ON on input line 109.
 \c@lstlisting=\count340
 Package babel Info: Main language set to 'spanish'.
  (./portada/portadaNaranja.tex
-<portada/logosportada/byn.png, id=305, 708.246pt x 221.3871pt>
+<portada/logosportada/byn.png, id=321, 708.246pt x 221.3871pt>
 File: portada/logosportada/byn.png Graphic file (type png)
 <use portada/logosportada/byn.png>
 Package pdftex.def Info: portada/logosportada/byn.png  used on input line 14.
@@ -506,7 +506,7 @@ l.1 \begin{titlepage}
                       [2
 
 ]
-<portada/logosportada/logoetsit.png, id=328, 708.246pt x 221.3871pt>
+<portada/logosportada/logoetsit.png, id=344, 708.246pt x 221.3871pt>
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 5.
@@ -553,7 +553,7 @@ Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 
  [5]
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
-Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 79.
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 77.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
  [6])
 \tf@toc=\write4
@@ -581,17 +581,22 @@ File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 135.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [8] (./pre/acronimos.tex
+ [8]
+File: portada/logosportada/logoetsit.png Graphic file (type png)
+<use portada/logosportada/logoetsit.png>
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 135.
+(pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
+ [9] (./pre/acronimos.tex
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 49.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [9])
+ [10])
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 139.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [10]
+ [11]
 Cap\'{\i }tulo 1.
 (./capitulos/cap1/intro.tex
 LaTeX Font Info:    Font shape `OT1/cmtt/bx/n' in size <12> not available
@@ -715,121 +720,154 @@ File: portada/logosportada/logoetsit.png Graphic file (type png)
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 232.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
  [17]
-Overfull \hbox (15.96257pt too wide) in paragraph at lines 247--248
-\OT1/cmtt/m/n/12 audio[]data[23:0] \OT1/cmr/m/n/12 ha-cia \OT1/cmtt/m/n/12 clk[]audio \OT1/cmr/m/n/12 ($147[]464[]$). En \OT1/cmtt/m/n/12 v2.1.1 \OT1/cmr/m/n/12 se cam-bi^^So \OT1/cmtt/m/n/12 fifo[]generator[]0
- []
-
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
-Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 255.
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 254.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
-[18]
-Underfull \hbox (badness 1152) in paragraph at lines 263--263
+ [18]
+<figuras/cdc_arquitectura_antigua.png, id=720, 1806.75pt x 918.43124pt>
+File: figuras/cdc_arquitectura_antigua.png Graphic file (type png)
+<use figuras/cdc_arquitectura_antigua.png>
+Package pdftex.def Info: figuras/cdc_arquitectura_antigua.png  used on input line 266.
+(pdftex.def)             Requested size: 455.24408pt x 231.41507pt.
+File: portada/logosportada/logoetsit.png Graphic file (type png)
+<use portada/logosportada/logoetsit.png>
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 273.
+(pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
+ [19 <./figuras/cdc_arquitectura_antigua.png>]
+File: portada/logosportada/logoetsit.png Graphic file (type png)
+<use portada/logosportada/logoetsit.png>
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 302.
+(pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
+ [20]
+<figuras/cdc_arquitectura_nueva.png, id=738, 1806.75pt x 963.6pt>
+File: figuras/cdc_arquitectura_nueva.png Graphic file (type png)
+<use figuras/cdc_arquitectura_nueva.png>
+Package pdftex.def Info: figuras/cdc_arquitectura_nueva.png  used on input line 311.
+(pdftex.def)             Requested size: 455.24408pt x 242.79614pt.
+File: portada/logosportada/logoetsit.png Graphic file (type png)
+<use portada/logosportada/logoetsit.png>
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 319.
+(pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
+ [21 <./figuras/cdc_arquitectura_nueva.png>]
+Underfull \hbox (badness 1152) in paragraph at lines 335--335
 []\OT1/cmr/m/n/12 Tabla 3.5: |Ma-triz de fre-cuen-cias \OT1/cmtt/m/n/12 BCLK \OT1/cmr/m/n/12 y \OT1/cmtt/m/n/12 LRCLK \OT1/cmr/m/n/12 sin-te-ti-za-bles so-bre \OT1/cmtt/m/n/12 clk[]audio $\OT1/cmr/m/n/12 =
  []
 
 LaTeX Font Info:    Font shape `OT1/cmtt/bx/n' in size <10.95> not available
-(Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 267.
-
-Overfull \hbox (13.12581pt too wide) in paragraph at lines 280--280
+(Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 339.
+File: portada/logosportada/logoetsit.png Graphic file (type png)
+<use portada/logosportada/logoetsit.png>
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 351.
+(pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
+[22]
+Overfull \hbox (13.12581pt too wide) in paragraph at lines 352--352
 []\OT1/cmr/bx/n/17.28 Controlador Maes-tro $\OML/cmm/m/it/17.28 I[]C$ \OT1/cmr/bx/n/17.28 y Am-pli-fi-ca-dor TAS2110 
  []
 
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
-Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 285.
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 364.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
-[19]
+[23]
+Overfull \hbox (18.54376pt too wide) detected at line 368
+[][][]\OML/cmm/m/it/12 t[] \OT1/cmr/m/n/12 = \OMS/cmsy/m/n/12 ^^@\OML/cmm/m/it/12 R[]C[] []\OT1/cmr/m/n/12 (1 \OMS/cmsy/m/n/12 ^^@ \OT1/cmr/m/n/12 0[]3) \OMS/cmsy/m/n/12 ^^Y \OT1/cmr/m/n/12 0[]3567 \OML/cmm/m/it/12 R[]C[];  t[] \OT1/cmr/m/n/12 = \OMS/cmsy/m/n/12 ^^@\OML/cmm/m/it/12 R[]C[] []\OT1/cmr/m/n/12 (1 \OMS/cmsy/m/n/12 ^^@ \OT1/cmr/m/n/12 0[]7) \OMS/cmsy/m/n/12 ^^Y \OT1/cmr/m/n/12 1[]2040 \OML/cmm/m/it/12 R[]C[]
+ []
+
+
+Overfull \hbox (0.79855pt too wide) detected at line 399
+[][][]\OML/cmm/m/it/12 C[] \OT1/cmr/m/n/12 = [] \OMS/cmsy/m/n/12 ^^Y []
+ []
+
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
-Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 307.
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 401.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [20]
-Underfull \hbox (badness 1292) in paragraph at lines 308--309
+[24]
+Underfull \hbox (badness 1292) in paragraph at lines 407--408
 []\OT1/cmr/bx/n/12 P^^Sagi-na 0: \OT1/cmtt/m/n/12 0x0000\OT1/cmr/m/n/12 , \OT1/cmtt/m/n/12 MISC[]CFG1 = 0x04F6\OT1/cmr/m/n/12 , \OT1/cmtt/m/n/12 INT[]CLK = 0x305D \OT1/cmr/m/n/12 y \OT1/cmtt/m/n/12 MISC[]CFG4 =
  []
 
 
-Underfull \hbox (badness 1325) in paragraph at lines 318--319
+Underfull \hbox (badness 1325) in paragraph at lines 417--418
 []\OT1/cmr/bx/n/12 P^^Sagi-na 0 y pro-tec-cio-nes (\OT1/cmtt/m/n/12 seq[]rom(0..2)\OT1/cmr/bx/n/12 ): \OT1/cmtt/m/n/12 0x0000\OT1/cmr/m/n/12 , \OT1/cmtt/m/n/12 MISC[]CFG1 = 0x04C6
  []
 
-
-Overfull \hbox (5.03969pt too wide) in paragraph at lines 321--322
+File: portada/logosportada/logoetsit.png Graphic file (type png)
+<use portada/logosportada/logoetsit.png>
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 420.
+(pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
+[25]
+Overfull \hbox (5.03969pt too wide) in paragraph at lines 420--421
 \OT1/cmtt/m/n/12 0x1326DD71 = -16,5 dB\OT1/cmr/m/n/12 ; \OT1/cmtt/m/n/12 0x18..0x1F\OT1/cmr/m/n/12 : \OT1/cmtt/m/n/12 LIMB[]TH[]MAX = LIMB[]TH[]MIN = 0x14000000
  []
 
 
-Overfull \hbox (2.5299pt too wide) in paragraph at lines 322--323
+Overfull \hbox (2.5299pt too wide) in paragraph at lines 421--422
 []\OT1/cmr/bx/n/12 Encendido (\OT1/cmtt/m/n/12 seq[]rom(22..23)\OT1/cmr/bx/n/12 ): \OT1/cmtt/m/n/12 PWR[]CTL = 0x020C\OT1/cmr/m/n/12 , es-pe-ra de $5[]0[]$ (\OT1/cmtt/m/n/12 POWER[]WAIT\OT1/cmr/m/n/12 ,
  []
 
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
-Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 326.
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 455.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
-[21]
+[26]
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
-Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 358.
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 481.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [22]
-Overfull \hbox (13.29218pt too wide) in paragraph at lines 386--386
+ [27]
+Overfull \hbox (13.29218pt too wide) in paragraph at lines 485--485
 []\OT1/cmr/bx/n/14.4 Multiplexaci^^Son del Dis-play de 7 Seg-men-tos (\OT1/cmtt/m/n/14.4 top[]system.vhd\OT1/cmr/bx/n/14.4 ) 
  []
 
-File: portada/logosportada/logoetsit.png Graphic file (type png)
-<use portada/logosportada/logoetsit.png>
-Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 388.
-(pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
-[23]
-Overfull \hbox (65.99954pt too wide) in paragraph at lines 402--403
+
+Overfull \hbox (65.99954pt too wide) in paragraph at lines 501--502
 []\OT1/cmr/m/it/12 Soluci^^Son: \OT1/cmr/m/n/12 Se crea-ron re-gis-tros flip-flop in-mu-ta-bles (\OT1/cmtt/m/n/12 root[]dir[]cluster \OT1/cmr/m/n/12 y \OT1/cmtt/m/n/12 root[]dir[]sector[]fat32\OT1/cmr/m/n/12 )
  []
 
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
-Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 412.
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 506.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
-[24]
-Underfull \hbox (badness 10000) in paragraph at lines 414--415
+[28]
+Underfull \hbox (badness 10000) in paragraph at lines 513--514
 \OT1/cmtt/m/n/12 8'h2E; file[]name[sdtnamelen[]t+1] <= toUpperCase(rdata); sdtnamelen[]t
  []
 
-)
+File: portada/logosportada/logoetsit.png Graphic file (type png)
+<use portada/logosportada/logoetsit.png>
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 538.
+(pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
+[29])
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 157.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [25]
-File: portada/logosportada/logoetsit.png Graphic file (type png)
-<use portada/logosportada/logoetsit.png>
-Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 157.
-(pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [26]
+ [30]
 Cap\'{\i }tulo 4.
 (./capitulos/cap4/ejemploResultados.tex
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
-Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 35.
+Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 34.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [27]
-<figuras/i2c_100k_od.png, id=771, 455.2441pt x 273.14645pt>
+ [31]
+<figuras/i2c_100k_od.png, id=844, 455.2441pt x 273.14645pt>
 File: figuras/i2c_100k_od.png Graphic file (type png)
 <use figuras/i2c_100k_od.png>
 Package pdftex.def Info: figuras/i2c_100k_od.png  used on input line 40.
 (pdftex.def)             Requested size: 218.51521pt x 131.1088pt.
-<figuras/i2c_100k_pp.png, id=772, 455.2441pt x 273.14645pt>
+<figuras/i2c_100k_pp.png, id=845, 455.2441pt x 273.14645pt>
 File: figuras/i2c_100k_pp.png Graphic file (type png)
 <use figuras/i2c_100k_pp.png>
 Package pdftex.def Info: figuras/i2c_100k_pp.png  used on input line 47.
 (pdftex.def)             Requested size: 218.51521pt x 131.1088pt.
-<figuras/i2c_400k_od.png, id=773, 455.2441pt x 273.14645pt>
+<figuras/i2c_400k_od.png, id=846, 455.2441pt x 273.14645pt>
 File: figuras/i2c_400k_od.png Graphic file (type png)
 <use figuras/i2c_400k_od.png>
 Package pdftex.def Info: figuras/i2c_400k_od.png  used on input line 54.
 (pdftex.def)             Requested size: 218.51521pt x 131.1088pt.
-<figuras/i2c_400k_pp.png, id=774, 455.2441pt x 273.14645pt>
+<figuras/i2c_400k_pp.png, id=847, 455.2441pt x 273.14645pt>
 File: figuras/i2c_400k_pp.png Graphic file (type png)
 <use figuras/i2c_400k_pp.png>
 Package pdftex.def Info: figuras/i2c_400k_pp.png  used on input line 61.
@@ -838,25 +876,25 @@ File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 74.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [28 <./figuras/i2c_100k_od.png> <./figuras/i2c_100k_pp.png> <./figuras/i2c_400k_od.png> <./figuras/i2c_400k_pp.png>]
+ [32 <./figuras/i2c_100k_od.png> <./figuras/i2c_100k_pp.png> <./figuras/i2c_400k_od.png> <./figuras/i2c_400k_pp.png>]
 LaTeX Font Info:    Font shape `OT1/cmtt/bx/n' in size <10> not available
 (Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 91.
-<figuras/btl_0fh_sinlim.png, id=785, 455.2441pt x 273.14645pt>
+<figuras/btl_0fh_sinlim.png, id=858, 455.2441pt x 273.14645pt>
 File: figuras/btl_0fh_sinlim.png Graphic file (type png)
 <use figuras/btl_0fh_sinlim.png>
 Package pdftex.def Info: figuras/btl_0fh_sinlim.png  used on input line 100.
 (pdftex.def)             Requested size: 218.51521pt x 131.1088pt.
-<figuras/btl_0fh_conlim.png, id=786, 455.2441pt x 273.14645pt>
+<figuras/btl_0fh_conlim.png, id=859, 455.2441pt x 273.14645pt>
 File: figuras/btl_0fh_conlim.png Graphic file (type png)
 <use figuras/btl_0fh_conlim.png>
 Package pdftex.def Info: figuras/btl_0fh_conlim.png  used on input line 107.
 (pdftex.def)             Requested size: 218.51521pt x 131.1088pt.
-<figuras/btl_14h_sinlim.png, id=787, 455.2441pt x 273.14645pt>
+<figuras/btl_14h_sinlim.png, id=860, 455.2441pt x 273.14645pt>
 File: figuras/btl_14h_sinlim.png Graphic file (type png)
 <use figuras/btl_14h_sinlim.png>
 Package pdftex.def Info: figuras/btl_14h_sinlim.png  used on input line 114.
 (pdftex.def)             Requested size: 218.51521pt x 131.1088pt.
-<figuras/btl_14h_conlim.png, id=788, 455.2441pt x 273.14645pt>
+<figuras/btl_14h_conlim.png, id=861, 455.2441pt x 273.14645pt>
 File: figuras/btl_14h_conlim.png Graphic file (type png)
 <use figuras/btl_14h_conlim.png>
 Package pdftex.def Info: figuras/btl_14h_conlim.png  used on input line 121.
@@ -865,7 +903,7 @@ File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 128.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [29]
+ [33]
 Overfull \hbox (41.75598pt too wide) in paragraph at lines 131--131
 []\OT1/cmr/bx/n/17.28 Prueba 3: Ca-rac-te-ri-za-ci^^Son de Re-lo-jes $\OML/cmm/m/it/17.28 I[]S$ \OT1/cmr/bx/n/17.28 (\OT1/cmtt/m/n/17.28 BCLK\OT1/cmr/bx/n/17.28 /\OT1/cmtt/m/n/17.28 LRCLK\OT1/cmr/bx/n/17.28 ) 
  []
@@ -874,18 +912,18 @@ File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 152.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
-[30 <./figuras/btl_0fh_sinlim.png> <./figuras/btl_0fh_conlim.png> <./figuras/btl_14h_sinlim.png> <./figuras/btl_14h_conlim.png>]
-<figuras/i2s_bclk1_3m072.png, id=801, 455.2441pt x 273.14645pt>
+[34 <./figuras/btl_0fh_sinlim.png> <./figuras/btl_0fh_conlim.png> <./figuras/btl_14h_sinlim.png> <./figuras/btl_14h_conlim.png>]
+<figuras/i2s_bclk1_3m072.png, id=874, 455.2441pt x 273.14645pt>
 File: figuras/i2s_bclk1_3m072.png Graphic file (type png)
 <use figuras/i2s_bclk1_3m072.png>
 Package pdftex.def Info: figuras/i2s_bclk1_3m072.png  used on input line 157.
 (pdftex.def)             Requested size: 145.68143pt x 87.40865pt.
-<figuras/i2s_bclk4_9m216.png, id=802, 455.2441pt x 273.14645pt>
+<figuras/i2s_bclk4_9m216.png, id=875, 455.2441pt x 273.14645pt>
 File: figuras/i2s_bclk4_9m216.png Graphic file (type png)
 <use figuras/i2s_bclk4_9m216.png>
 Package pdftex.def Info: figuras/i2s_bclk4_9m216.png  used on input line 164.
 (pdftex.def)             Requested size: 145.68143pt x 87.40865pt.
-<figuras/i2s_bclk7_24m576.png, id=803, 455.2441pt x 273.14645pt>
+<figuras/i2s_bclk7_24m576.png, id=876, 455.2441pt x 273.14645pt>
 File: figuras/i2s_bclk7_24m576.png Graphic file (type png)
 <use figuras/i2s_bclk7_24m576.png>
 Package pdftex.def Info: figuras/i2s_bclk7_24m576.png  used on input line 171.
@@ -894,63 +932,63 @@ File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 204.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [31 <./figuras/i2s_bclk1_3m072.png> <./figuras/i2s_bclk4_9m216.png> <./figuras/i2s_bclk7_24m576.png>]
+ [35 <./figuras/i2s_bclk1_3m072.png> <./figuras/i2s_bclk4_9m216.png> <./figuras/i2s_bclk7_24m576.png>]
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 254.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [32])
+ [36])
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 161.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [33]
+ [37]
 Cap\'{\i }tulo 5.
 (./capitulos/cap5/discusion.tex
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 29.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [34]
+ [38]
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 48.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [35])
+ [39])
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 165.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [36]
+ [40]
 Cap\'{\i }tulo 6.
 (./capitulos/cap5/conclusiones.tex) (./capitulos/cap5/lineasfuturas.tex)
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 170.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [37] (./main.bbl
+ [41] (./main.bbl
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 74.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [38])
+ [42])
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 181.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [39] [40
+ [43] [44
 
 ] (./capitulos/anexos/anexoA.tex)
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 184.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [41] (./capitulos/anexos/anexoB.tex)
+ [45] (./capitulos/anexos/anexoB.tex)
 File: portada/logosportada/logoetsit.png Graphic file (type png)
 <use portada/logosportada/logoetsit.png>
 Package pdftex.def Info: portada/logosportada/logoetsit.png  used on input line 188.
 (pdftex.def)             Requested size: 85.35826pt x 26.68015pt.
- [42] (./main.aux
+ [46] (./main.aux
 LaTeX Info: Redefining \. on input line 8.
 LaTeX Info: Redefining \% on input line 8.
 )
@@ -959,21 +997,21 @@ LaTeX2e <2026-11-01>
 L3 programming layer <2026-12-02>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 579FC6419F50147E9FA2BB3186E59506;21123.
+(rerunfilecheck)             Checksum: 1EBFF31244CD8C821873A77A70B8E8A0;23308.
  ) 
 Here is how much of TeX's memory you used:
- 17054 strings out of 468011
- 277590 string characters out of 5426815
- 728002 words of memory out of 5000000
- 45851 multiletter control sequences out of 15000+600000
+ 17103 strings out of 468011
+ 278705 string characters out of 5426815
+ 728212 words of memory out of 5000000
+ 45873 multiletter control sequences out of 15000+600000
  648701 words of font info for 117 fonts, out of 8000000 for 9000
  430 hyphenation exceptions out of 8191
- 74i,19n,79p,1135b,808s stack positions out of 10000i,1000n,20000p,200000b,200000s
-<d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx7.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbxti10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt8.pfb>
-Output written on main.pdf (56 pages, 1194261 bytes).
+ 74i,19n,79p,1479b,808s stack positions out of 10000i,1000n,20000p,200000b,200000s
+<d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx7.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbxti10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmcsc10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb><d:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt8.pfb>
+Output written on main.pdf (61 pages, 1469087 bytes).
 PDF statistics:
- 1020 PDF objects out of 1200 (max. 8388607)
- 893 compressed objects within 9 object streams
- 244 named destinations out of 1000 (max. 500000)
- 666 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 1106 PDF objects out of 1200 (max. 8388607)
+ 965 compressed objects within 10 object streams
+ 268 named destinations out of 1000 (max. 500000)
+ 708 words of extra memory for PDF output out of 10000 (max. 10000000)
 

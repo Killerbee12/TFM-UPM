@@ -243,10 +243,82 @@ El control de flujo se implementa mediante la bandera programable de llenado ant
     Dado que llenar un sector cuesta $0{,}98\text{ ms}$ y consumirlo requiere $5{,}33\text{ ms}$, la FIFO se encuentra casi llena ($> 96\%$) durante la mayor parte del tiempo, imposibilitando cualquier subdesbordamiento (\textit{underrun}) acústico.
 \end{itemize}
 
-\subsection{Cruce de Dominios de Reloj (CDC) en \texttt{v2.1.1}}
-Hasta la versión \texttt{v2.1}, la FIFO trabajaba con reloj común (\texttt{Common\_Clock\_Block\_RAM}) bajo \texttt{clk\_sd} ($49{,}877\text{ MHz}$), lo que dejaba cruces asíncronos en \texttt{i2s\_lrclk} y en el bus \texttt{audio\_data[23:0]} hacia \texttt{clk\_audio} ($147{,}464\text{ MHz}$). En \texttt{v2.1.1} se cambió \texttt{fifo\_generator\_0} a relojes independientes (\texttt{Independent\_Clocks\_Block\_RAM}), escribiendo con \texttt{clk\_sd} y leyendo directamente en \texttt{clk\_audio}.
+\section{La Memoria FIFO como Frontera entre Dominios de Reloj (CDC)}
 
-Para la señal de silencio y purga (\texttt{mute\_req\_sd <= song\_done\_sig or fifo\_srst\_reg}) se añadió un sincronizador de dos biestables (\texttt{mute\_sync\_ff1} y \texttt{mute\_sync\_ff2}) con atributo \texttt{ASYNC\_REG = "TRUE"}, y se alargó el pulso de purga \texttt{flush\_timer} de 4 a 15 ciclos de \texttt{clk\_sd} ($300\text{ ns}$) para asegurar un reset fiable de la FIFO de doble reloj al cambiar de canción.
+Además de compensar la diferencia de velocidad media entre la microSD y el amplificador, la memoria FIFO cumple dos funciones esenciales en la arquitectura: desacoplar dos patrones de tráfico completamente distintos y actuar como frontera segura entre dominios de reloj asíncronos (\textit{Clock Domain Crossing}, CDC).
+
+\subsection{Desacoplo de Tráficos: Ráfagas SD frente a Flujo Isócrono \texorpdfstring{$I^2S$}{I2S}}
+
+A nivel temporal, los dos extremos de la FIFO se comportan de forma opuesta:
+\begin{itemize}
+    \item \textbf{Lado de escritura (microSD):} La tarjeta solo entrega información en sectores físicos de $512\text{ bytes}$. Cada vez que se pide un bloque mediante \texttt{CMD17}, el controlador interno de la tarjeta tarda varios microsegundos en localizarlo en la memoria Flash NAND y, a continuación, vuelca los $512\text{ bytes}$ en una ráfaga rápida (con un reloj físico \texttt{sd\_clk} $\approx 4{,}16\text{ MHz}$ obtenido al dividir \texttt{clk\_sd} por $12$ en \texttt{sdcmd\_ctrl.v}).
+    \item \textbf{Lado de lectura (audio $I^2S$):} El amplificador TAS2110 exige un flujo estrictamente periódico e ininterrumpido: a $f_s = 48{,}000\text{ kHz}$, consume una muestra cada $T_s = 20{,}83\,\mu\text{s}$ ($10{,}416\,\mu\text{s}$ por cada semiciclo izquierdo o derecho). Si una muestra se retrasa o falta en su instante de captura, el sonido se corta de inmediato.
+\end{itemize}
+
+La FIFO absorbe las latencias de búsqueda y las ráfagas intermitentes de la microSD, entregando al canal $I^2S$ un flujo continuo y determinista.
+
+\subsection{Problemas de la Arquitectura Anterior: Metaestabilidad, Condición de Carrera y \textit{Multi-Bit Skew}}
+
+Hasta la versión \texttt{v2.1}, \texttt{fifo\_generator\_0} estaba instanciada como FIFO síncrona de reloj único (\texttt{Common\_Clock\_Block\_RAM}) dentro del dominio \texttt{clk\_sd} ($\approx 50\text{ MHz}$), dejando también la FSM extractora de \texttt{audio\_player.vhd} en ese mismo dominio (Figura~\ref{fig:cdc_arquitectura_antigua}). Al cruzar directamente las señales \texttt{audio\_data[23:0]} e \texttt{i2s\_lrclk} hacia el dominio \texttt{clk\_audio} ($147{,}464\text{ MHz}$), aparecían tres riesgos clásicos de diseño digital:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/cdc_arquitectura_antigua.png}
+    \caption[Arquitectura anterior con FIFO síncrona y frontera CDC insegura]{Arquitectura anterior (hasta \texttt{v2.1}): FIFO síncrona en \texttt{clk\_sd} con cruce directo sin sincronizar de \texttt{audio\_data[23:0]} e \texttt{i2s\_lrclk} hacia el dominio \texttt{clk\_audio}.}
+    \label{fig:cdc_arquitectura_antigua}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Deslizamiento de fase y metaestabilidad:} La relación entre las dos frecuencias de reloj es:
+    \begin{equation}
+        \frac{f_{\text{clk\_audio}}}{f_{\text{clk\_sd}}} = \frac{147{,}464\text{ MHz}}{49{,}877\text{ MHz}} \approx 2{,}956 \quad (\approx 2{,}95 \text{ con valores nominales})
+    \end{equation}
+    Al no ser un múltiplo entero, los flancos de ambos relojes se desfasan continuamente entre sí. Tarde o temprano, un flanco de \texttt{i2s\_lrclk} cae dentro de la ventana de \textit{setup/hold} de los biestables de \texttt{audio\_player.vhd}, pudiendo inducir estados metaestables.
+    
+    \item \textbf{Condición de carrera (\textit{race condition}):} Cuando \texttt{i2s\_transceiver.vhd} conmuta \texttt{i2s\_lrclk}, intenta capturar de inmediato la nueva muestra en \texttt{audio\_data[23:0]} con su reloj de $147{,}46\text{ MHz}$. Sin embargo, la FSM extractora (en el dominio de $50\text{ MHz}$) necesita varios ciclos para detectar el flanco, solicitar el primer byte a la FIFO, esperar \texttt{fifo\_valid} y solicitar el segundo byte. Ambos bloques reaccionan al mismo flanco pero con relojes independientes y latencias distintas.
+    
+    \item \textbf{Sesgo multibit (\textit{multi-bit skew}):} El bus \texttt{audio\_data[23:0]} se compone de 24 líneas físicas cuyas rutas internas en la FPGA tienen retardos ligeramente distintos. En una transición donde cambian muchos bits a la vez (por ejemplo, de \texttt{0x00FF} a \texttt{0x0100}, donde conmutan $9$ bits simultáneamente), los bits no llegan al mismo instante al registro receptor; si el reloj de $147{,}46\text{ MHz}$ muestrea en mitad del cambio, captura una combinación intermedia inválida de bits viejos y nuevos, corrompiendo la muestra PCM.
+\end{enumerate}
+
+\subsection{Análisis Temporal: Por qué el Diseño Antiguo No Fallaba de Forma Evidente}
+
+A pesar de estos riesgos, el prototipo \texttt{v2.1} reproducía audio sin cortes apreciables en pruebas cortas. La explicación está en la gran diferencia de escalas temporales entre el reloj de palabra (\texttt{i2s\_lrclk}, $T_{\text{LRCLK}} = 20{,}83\,\mu\text{s}$, semiciclo de canal $T_{\text{canal}} = 10{,}416\,\mu\text{s}$) y los relojes internos ($T_{\text{sd}} = 20\text{ ns}$ a $50\text{ MHz}$ y $T_{\text{audio}} = 6{,}78\text{ ns}$ a $147{,}46\text{ MHz}$).
+
+En un único semiciclo de canal (izquierdo o derecho) caben:
+\begin{equation}
+    N_{\text{ciclos}} = \frac{T_{\text{canal}}}{T_{\text{sd}}} = \frac{10{,}416\,\mu\text{s}}{20\text{ ns}} \approx \mathbf{520\text{ ciclos de } \texttt{clk\_sd}}
+\end{equation}
+Como la FSM tarda únicamente $5$ ciclos en leer los $2\text{ bytes}$ de la FIFO y actualizar la muestra de 16 bits, el tiempo real de actividad del bus es:
+\begin{equation}
+    t_{\text{act}} = 5 \times 20\text{ ns} = \mathbf{100\text{ ns}}
+\end{equation}
+El tiempo en el que el bus de datos permanece completamente estático durante cada canal es:
+\begin{equation}
+    t_{\text{reposo}} = T_{\text{canal}} - t_{\text{act}} = 10{,}416\,\mu\text{s} - 100\text{ ns} = \mathbf{10{,}316\,\mu\text{s}}
+\end{equation}
+Expresado en porcentaje sobre el tiempo de canal:
+\begin{equation}
+    \%\text{ Reposo} = \frac{10{,}316\,\mu\text{s}}{10{,}416\,\mu\text{s}} \times 100 = \mathbf{99{,}04\%}, \qquad \%\text{ Transición} = \frac{100\text{ ns}}{10{,}416\,\mu\text{s}} \times 100 = \mathbf{0{,}96\%}
+\end{equation}
+Durante el $99{,}04\%$ del tiempo el bus \texttt{audio\_data[23:0]} está quieto, lo que oculta el defecto en pruebas rápidas. No obstante, el $0{,}96\%$ restante constituye una ventana vulnerable que impide garantizar un funcionamiento fiable a largo plazo y provoca las violaciones inter-reloj reportadas por Vivado.
+
+\subsection{Arquitectura Definitiva (\texttt{v2.1.1}): FIFO Asíncrona de Doble Reloj y Código Gray}
+
+Para resolver el problema de raíz, en la versión \texttt{v2.1.1} se rediseñó la frontera CDC colocando una FIFO asíncrona de relojes independientes (\texttt{Independent\_Clocks\_Block\_RAM}) exactamente entre los dos dominios (Figura~\ref{fig:cdc_arquitectura_nueva}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/cdc_arquitectura_nueva.png}
+    \caption[Arquitectura final v2.1.1 con FIFO asíncrona de doble reloj como frontera CDC]{Arquitectura definitiva (\texttt{v2.1.1}): FIFO asíncrona \textit{dual-clock} con punteros en código Gray separando \texttt{clk\_sd} y \texttt{clk\_audio}, FSM extractora sincronizada con el transceptor $I^2S$ y sincronizador 2-FF para la señal de silencio/purga.}
+    \label{fig:cdc_arquitectura_nueva}
+\end{figure}
+
+Esta arquitectura introduce tres mejoras clave:
+\begin{itemize}
+    \item \textbf{Sincronización interna en código Gray:} Los bytes de audio se escriben en la BRAM de doble puerto bajo \texttt{wr\_clk} ($49{,}88\text{ MHz}$) y se leen bajo \texttt{rd\_clk} ($147{,}46\text{ MHz}$). Internamente, la IP de Xilinx convierte los punteros de escritura y lectura a \textbf{código Gray} antes de cruzarlos al otro dominio: como en código Gray solo cambia $1\text{ bit}$ en cada incremento consecutivo, desaparece cualquier posibilidad de leer direcciones intermedias erróneas por sesgo multibit.
+    \item \textbf{Extracción PCM 100 \% síncrona con $I^2S$:} Al trasladar la FSM extractora de \texttt{audio\_player.vhd} al dominio \texttt{clk\_audio} ($147{,}46\text{ MHz}$), tanto \texttt{i2s\_lrclk} como el bus de 24 bits \texttt{audio\_data[23:0]} operan dentro del mismo dominio que \texttt{i2s\_transceiver.vhd}, eliminando por completo la condición de carrera y los cruces asíncronos de datos.
+    \item \textbf{Sincronizador 2-FF y purga segura:} La única señal de control que cruza del dominio SD al de audio es \texttt{mute\_req\_sd <= song\_done\_sig or fifo\_srst\_reg} (1 bit), sincronizada mediante dos biestables en cascada (\texttt{mute\_sync\_ff1} y \texttt{mute\_sync\_ff2}) con atributo \texttt{ASYNC\_REG = "TRUE"}. Además, el pulso de purga \texttt{fifo\_srst} se amplió de $4$ a $15$ ciclos de \texttt{clk\_sd} ($300\text{ ns}$) para garantizar un reinicio limpio de la FIFO de doble reloj al cambiar de pista.
+\end{itemize}
 
 \section{Canal de Audio Digital y Modulación \texorpdfstring{$I^2S$}{I2S}}
 
@@ -281,26 +353,53 @@ En \texttt{top\_system.vhd}, los interruptores \texttt{SW[10:8]} y \texttt{SW[7:
 
 El bloque \texttt{tas2110\_i2c\_ctrl.vhd} implementa la FSM del bus $I^2C$ (\texttt{IDLE}, \texttt{START\_COND}, \texttt{SEND\_BIT}, \texttt{CHECK\_ACK}, \texttt{STOP\_COND}, \texttt{NEXT\_REG}, \texttt{DELAY}, \texttt{POWER\_WAIT}) para programar el TAS2110~\cite{ti_tas2110_datasheet} en la dirección \texttt{0x4C} (\texttt{SLAVE\_ADDR = 0x98} en escritura).
 
-Cada transacción de escritura consume $29$ ciclos de reloj $I^2C$ (\texttt{START}, 3 bytes con sus bits de \texttt{ACK} y \texttt{STOP}). En las primeras versiones se trabajó a $100\text{ kHz}$ ($T = 10\,\mu\text{s}$), por lo que escribir un registro tardaba $290\,\mu\text{s}$ y la secuencia completa de 24 registros $6{,}96\text{ ms}$ (sin contar la espera de encendido \texttt{POWER\_WAIT}). En \texttt{v2.1}\slash \texttt{v2.1.1} se pasó a \textit{Fast-Mode} a $400\text{ kHz}$ (\texttt{CLK\_DIV\_MAX = 250} ciclos a $100\text{ MHz}$, $T = 2{,}5\,\mu\text{s}$), reduciendo el tiempo de la secuencia de 24 registros a $1{,}74\text{ ms}$ y respetando los mínimos de UM10204~\cite{nxp_i2c_specification}: $t_{\text{HIGH}} = 1{,}0\,\mu\text{s} \ge 0{,}6\,\mu\text{s}$, $t_{\text{LOW}} = 1{,}5\,\mu\text{s} \ge 1{,}3\,\mu\text{s}$, $t_{\text{HD;STA}} = 1{,}25\,\mu\text{s}$ y $t_{\text{SU;STO}} = 1{,}0\,\mu\text{s}$.
+Cada transacción de escritura completa (\texttt{START} + dirección del esclavo + dirección de registro + dato + \texttt{STOP}, incluyendo los $3$ bits de \texttt{ACK}) consume $29$ ciclos de reloj $I^2C$. En las primeras versiones se trabajó en \textit{Standard-Mode} a $100\text{ kHz}$ ($T = 10\,\mu\text{s}$), de modo que cada registro tardaba $290\,\mu\text{s}$ y la secuencia completa de $24$ registros $6{,}96\text{ ms}$ (sin contar la pausa de encendido \texttt{POWER\_WAIT}). En \texttt{v2.1}\slash \texttt{v2.1.1} se pasó a \textit{Fast-Mode} a $400\text{ kHz}$ (\texttt{CLK\_DIV\_MAX = 250} ciclos a $100\text{ MHz}$, $T = 2{,}5\,\mu\text{s}$), reduciendo las $24$ escrituras a $1{,}74\text{ ms}$ y cumpliendo los mínimos de la norma NXP UM10204~\cite{nxp_i2c_specification}: $t_{\text{HIGH}} = 1{,}0\,\mu\text{s} \ge 0{,}6\,\mu\text{s}$, $t_{\text{LOW}} = 1{,}5\,\mu\text{s} \ge 1{,}3\,\mu\text{s}$, $t_{\text{HD;STA}} = 1{,}25\,\mu\text{s}$ y $t_{\text{SU;STO}} = 1{,}0\,\mu\text{s}$. Aunque la reducción de $6{,}96\text{ ms}$ a $1{,}74\text{ ms}$ es de $4\times$, al tratarse de una configuración puntual previa a la espera fija de $5\text{ ms}$ la diferencia práctica en tiempo de arranque no es crítica; el principal interés de subir a $400\text{ kHz}$ fue comprobar el límite real de frecuencia del bus físico.
 
-\subsection{Uso de \textit{Push-Pull} en el Bus \texorpdfstring{$I^2C$}{I2C}}
-La norma UM10204 define el bus en drenador abierto (\textit{Open-Drain}) con \textit{pull-ups} externos para soportar varios maestros y \textit{clock stretching}. Sin embargo, el conector Pmod de la Nexys 4 DDR no lleva resistencias \textit{pull-up} externas~\cite{ti_slva689a_i2c_pullup}, y al probar el bus en drenador abierto con el \textit{pull-up} interno de la FPGA se comprobó que a $400\text{ kHz}$ no se cumplía el tiempo de subida, impidiendo configurar el TAS2110.
+\subsection{Análisis de Tiempo de Subida y Uso de \textit{Push-Pull} en el Bus \texorpdfstring{$I^2C$}{I2C}}
+La norma NXP UM10204 define el bus en drenador abierto (\textit{Open-Drain}) con \textit{pull-ups} externos para soportar varios maestros y \textit{clock stretching}, fijando para ambas líneas (\texttt{SDA} y \texttt{SCL}) un tiempo de subida máximo de $t_{r,\max} = 1.000\text{ ns}$ en \textit{Standard-Mode} ($100\text{ kHz}$) y un intervalo $t_r \in [20,\ 300]\text{ ns}$ en \textit{Fast-Mode} ($400\text{ kHz}$). Como el conector Pmod de la Nexys 4 DDR carece de resistencias \textit{pull-up} externas~\cite{ti_slva689a_i2c_pullup}, al probar el bus en drenador abierto apoyado únicamente en el \textit{pull-up} interno de la FPGA se comprobó que a $400\text{ kHz}$ el tiempo de subida violaba la norma e impedía configurar el TAS2110.
 
-Partiendo de la curva exponencial de carga $RC$, el tiempo de subida normativo del $30\%$ al $70\%$ de $V_{DD}$ viene dado por:
+Cada vez que una línea en drenador abierto pasa de \texttt{'0'} a \texttt{'1'}, la capacidad parásita total del bus ($C_{\text{bus}}$) se carga desde $V_{\text{CCO}}$ a través de la resistencia \textit{pull-up} ($R_{\text{PU}}$) siguiendo un circuito $RC$ de primer orden~\cite{ti_slva689a_i2c_pullup}:
 \begin{equation}
-    t_r = \ln\!\left(\frac{0{,}7}{0{,}3}\right) R_{\text{PU}} C_{\text{bus}} \approx 0{,}8473 \cdot R_{\text{PU}} \cdot C_{\text{bus}}
+    R_{\text{PU}} C_{\text{bus}} \frac{\mathrm{d}V(t)}{\mathrm{d}t} + V(t) = V_{\text{CCO}} \implies V(t) = V_{\text{CCO}}\!\left(1 - e^{-\frac{t}{R_{\text{PU}} C_{\text{bus}}}}\right)
 \end{equation}
-Según la hoja de características de la Artix-7~\cite{amd_ds181_artix7}, la corriente del \textit{pull-up} interno a $3{,}3\text{ V}$ varía entre $I_{\text{RPU,min}} = 90\,\mu\text{A}$ e $I_{\text{RPU,max}} = 330\,\mu\text{A}$, lo que acota su resistencia equivalente entre:
+La norma UM10204 define $t_r$ entre el $30\%$ y el $70\%$ de $V_{\text{CCO}}$. Despejando el instante en el que la tensión alcanza el $30\%$ ($t_1$) y el $70\%$ ($t_2$):
 \begin{equation}
-    R_{\text{PU,min}} = \frac{3{,}3\text{ V}}{330\,\mu\text{A}} = 10{,}00\text{ k}\Omega, \qquad R_{\text{PU,max}} = \frac{3{,}3\text{ V}}{90\,\mu\text{A}} = 36{,}67\text{ k}\Omega
+    t_1 = -R_{\text{PU}} C_{\text{bus}} \ln(1 - 0{,}3) \approx 0{,}3567\, R_{\text{PU}} C_{\text{bus}}, \qquad t_2 = -R_{\text{PU}} C_{\text{bus}} \ln(1 - 0{,}7) \approx 1{,}2040\, R_{\text{PU}} C_{\text{bus}}
 \end{equation}
-En el caso peor ($R_{\text{PU,max}} = 36{,}67\text{ k}\Omega$), para no superar el límite de $100\text{ kHz}$ ($t_{r,\max} = 1.000\text{ ns}$), la capacidad total máxima admisible del bus sería:
+Restando ambos instantes se obtiene la expresión directa del tiempo de subida:
 \begin{equation}
-    C_{\text{bus,max}} = \frac{1.000\text{ ns}}{0{,}8473 \times 36{,}67\text{ k}\Omega} \approx 32{,}2\text{ pF}
+    t_r = t_2 - t_1 = \ln\!\left(\frac{0{,}7}{0{,}3}\right) R_{\text{PU}} C_{\text{bus}} \approx 0{,}8473 \cdot R_{\text{PU}} \cdot C_{\text{bus}}
 \end{equation}
-Si se suman únicamente las capacidades fijas conocidas —el pad de la FPGA ($\approx 8\text{ pF}$), el pin del TAS2110 ($\approx 5\text{ pF}$) y la sonda del osciloscopio ($\approx 18\text{ pF}$)— se alcanzan ya $31{,}0\text{ pF}$, dejando un margen residual de solo $1{,}2\text{ pF}$ para las pistas de PCB y cables de interconexión. De hecho, al medir el bus en el osciloscopio a $100\text{ kHz}$ en drenador abierto se obtuvo $t_r = 670\text{ ns}$ (Capítulo 4); despejando la capacidad en la ecuación anterior (con una $R_{\text{PU}}$ típica en torno a $16\text{ k}\Omega$) se deduce una capacidad efectiva real del bus de $C_{\text{bus}} \approx 49{,}4\text{ pF}$, valor que hace inviable cumplir los $300\text{ ns}$ de \textit{Fast-Mode} ($400\text{ kHz}$) sin resistencias externas.
 
-Como en este montaje la FPGA es el único maestro y el pin \texttt{SCL} del TAS2110 es solo de entrada (no realiza \textit{clock stretching}), no existe riesgo de contención eléctrica. Por ello, \texttt{i2c\_scl} se excita en \textit{Push-Pull} continuo y \texttt{i2c\_sda} pasa a alta impedancia (\texttt{sda\_t = '1'}) únicamente durante el ciclo \texttt{CHECK\_ACK}, logrando tiempos de subida medidos de $34\text{--}35\text{ ns}$.
+El valor óhmico de la resistencia \textit{pull-up} interna de la Artix-7 se extrae de la hoja de características DS181 y de la guía UG471~\cite{amd_ds181_artix7,xilinx_ug471_selectio} para el parámetro $I_{\text{RPU}}$ en las condiciones reales del conector Pmod ($V_{\text{CCO}} = 3{,}3\text{ V}$ y $V_{\text{IN}} = 0\text{ V}$): $I_{\text{RPU,min}} = 90\,\mu\text{A}$ e $I_{\text{RPU,max}} = 330\,\mu\text{A}$. Aplicando la ley de Ohm se obtiene el rango de resistencia interna:
+\begin{equation}
+    R_{\text{PU,min}} = \frac{V_{\text{CCO}}}{I_{\text{RPU,max}}} = \frac{3{,}3\text{ V}}{330\,\mu\text{A}} = 10{,}00\text{ k}\Omega, \qquad R_{\text{PU,max}} = \frac{V_{\text{CCO}}}{I_{\text{RPU,min}}} = \frac{3{,}3\text{ V}}{90\,\mu\text{A}} = 36{,}67\text{ k}\Omega
+\end{equation}
+
+Evaluando el caso peor ($R_{\text{PU,max}} = 36{,}67\text{ k}\Omega$) frente al límite de $100\text{ kHz}$ ($t_{r,\max} = 1.000\text{ ns}$), la capacidad parásita máxima que toleraría el bus sin incumplir la norma es:
+\begin{equation}
+    C_{\text{bus,max}} = \frac{t_{r,\max}}{0{,}8473 \cdot R_{\text{PU,max}}} = \frac{1.000\text{ ns}}{0{,}8473 \times 36{,}67\text{ k}\Omega} \approx \mathbf{32{,}2\text{ pF}}
+\end{equation}
+Por otro lado, sumando solo las capacidades conocidas de los dispositivos y la instrumentación —el pad de la FPGA ($C_{\text{FPGA}} = 8\text{ pF}$), el pin del amplificador TAS2110 ($C_{\text{TAS}} = 5\text{ pF}$) y la sonda $10\times$ del osciloscopio Hanmatek DOS1102 ($C_{\text{sonda}} = 18\text{ pF}$)— resulta una capacidad base de:
+\begin{equation}
+    C_{\text{base}} = C_{\text{FPGA}} + C_{\text{TAS}} + C_{\text{sonda}} = 8\text{ pF} + 5\text{ pF} + 18\text{ pF} = \mathbf{31{,}0\text{ pF}}
+\end{equation}
+Esto deja un margen residual disponible de tan solo:
+\begin{equation}
+    \Delta C_{\text{disp}} = C_{\text{bus,max}} - C_{\text{base}} = 32{,}2\text{ pF} - 31{,}0\text{ pF} = \mathbf{1{,}2\text{ pF}}
+\end{equation}
+Dicho margen de $1{,}2\text{ pF}$ resulta prácticamente nulo incluso sin contabilizar todavía la capacidad añadida por las pistas de la PCB, los conectores Pmod y los cables puente de interconexión.
+
+Para contrastar el cálculo con el montaje real, se midió en el osciloscopio el tiempo de subida en drenador abierto a $100\text{ kHz}$, obteniendo $t_r = 670\text{ ns}$ (Capítulo 4). Despejando la capacidad en la ecuación $RC$ con la resistencia interna del rango calculado se obtiene:
+\begin{equation}
+    C_{\text{bus,med}} = \frac{670\text{ ns}}{0{,}8473 \cdot R_{\text{PU}}} \approx \begin{cases}
+        \mathbf{39{,}5\text{ pF}} & \text{para } R_{\text{PU,nom}} = 20\text{ k}\Omega \\
+        \mathbf{49{,}4\text{ pF}} & \text{para } R_{\text{PU,tip}} = 16\text{ k}\Omega \ (\text{corriente media } \approx 206\,\mu\text{A})
+    \end{cases}
+\end{equation}
+En cualquier punto del rango típico de $R_{\text{PU}}$, la capacidad efectiva real del bus ($40\text{--}50\text{ pF}$, reflejando esos $9\text{--}18\text{ pF}$ extra de pistas, conectores y cables) supera el límite de $32{,}2\text{ pF}$ y hace imposible cumplir el techo de $300\text{ ns}$ de \textit{Fast-Mode} ($400\text{ kHz}$) sin resistencias externas.
+
+Como en este sistema la FPGA es el único maestro y el pin \texttt{SCL} del TAS2110 es únicamente de entrada (no hace \textit{clock stretching}), no existe riesgo de contención eléctrica. Por ello, \texttt{i2c\_scl} se excita en \textit{Push-Pull} continuo y \texttt{i2c\_sda} pasa a alta impedancia (\texttt{sda\_t = '1'}) solo durante el noveno ciclo (\texttt{CHECK\_ACK}), logrando tiempos de subida de $34\text{--}35\text{ ns}$ que cumplen tanto el límite mínimo ($20\text{ ns}$) como el máximo ($300\text{ ns}$) de \textit{Fast-Mode}.
 
 \subsection{Validación Inicial con el Generador de Tonos Interno (1~kHz, Página 2)}
 Antes de meter audio desde BRAM o tarjeta SD, la primera comprobación en laboratorio (Fase 1) consistió en activar el generador de tonos senoidales interno del TAS2110 a $1\text{ kHz}$ ($-24\text{ dB}$) mediante una secuencia de 24 registros:

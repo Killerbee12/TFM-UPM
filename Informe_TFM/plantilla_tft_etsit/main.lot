@@ -8,17 +8,17 @@
 \contentsline {table}{\numberline {3.2}{\ignorespaces Estructura de la trama de comando serie de 52 bits en modo SD nativo.}}{13}{table.caption.11}%
 \contentsline {table}{\numberline {3.3}{\ignorespaces Campos fundamentales de la estructura BPB en el sector de arranque FAT32.}}{15}{table.caption.13}%
 \contentsline {table}{\numberline {3.4}{\ignorespaces Estructura de una entrada de directorio de 32 bytes en FAT32.}}{16}{table.caption.15}%
-\contentsline {table}{\numberline {3.5}{\ignorespaces Matriz de frecuencias \texttt {BCLK} y \texttt {LRCLK} sintetizables sobre \texttt {clk\_audio} $= 147{,}464\text { MHz}$.}}{19}{table.caption.19}%
-\contentsline {table}{\numberline {3.6}{\ignorespaces Mapeo de diagnóstico en los 16 LEDs de la Nexys 4 DDR.}}{25}{table.caption.21}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces Matriz de frecuencias \texttt {BCLK} y \texttt {LRCLK} sintetizables sobre \texttt {clk\_audio} $= 147{,}464\text { MHz}$.}}{23}{table.caption.21}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces Mapeo de diagnóstico en los 16 LEDs de la Nexys 4 DDR.}}{30}{table.caption.23}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces Resultados experimentales en la línea SCL del bus $I^2C$}}{28}{table.caption.22}%
-\contentsline {table}{\numberline {4.2}{\ignorespaces Barrido experimental de la etapa de potencia BTL del TAS2110}}{29}{table.caption.24}%
-\contentsline {table}{\numberline {4.3}{\ignorespaces Caracterización de las siete frecuencias de BCLK sintetizadas}}{31}{table.caption.26}%
-\contentsline {table}{\numberline {4.4}{\ignorespaces Evolución de recursos implementados en Xilinx Artix-7 \texttt {XC7A100T} (Vivado 2025.1).}}{32}{table.caption.28}%
-\contentsline {table}{\numberline {4.5}{\ignorespaces Resumen del análisis temporal estático (\textit {post-route}) en \texttt {v2.1 / v2.1.1*}.}}{32}{table.caption.29}%
-\contentsline {table}{\numberline {4.6}{\ignorespaces Desglose de potencia en chip estimado en Vivado 2025.1}}{33}{table.caption.30}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces Resultados experimentales en la línea SCL del bus $I^2C$}}{32}{table.caption.24}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Barrido experimental de la etapa de potencia BTL del TAS2110}}{33}{table.caption.26}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Caracterización de las siete frecuencias de BCLK sintetizadas}}{35}{table.caption.28}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Evolución de recursos implementados en Xilinx Artix-7 \texttt {XC7A100T} (Vivado 2025.1).}}{36}{table.caption.30}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Resumen del análisis temporal estático (\textit {post-route}) en \texttt {v2.1 / v2.1.1*}.}}{36}{table.caption.31}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces Desglose de potencia en chip estimado en Vivado 2025.1}}{37}{table.caption.32}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {5.1}{\ignorespaces Balance de cumplimiento respecto a los objetivos específicos del TFM.}}{34}{table.caption.31}%
+\contentsline {table}{\numberline {5.1}{\ignorespaces Balance de cumplimiento respecto a los objetivos específicos del TFM.}}{38}{table.caption.33}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }

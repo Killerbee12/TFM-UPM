@@ -42,7 +42,11 @@
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {chapter}{Lista de acrónimos}{IX}{chapter*.7}\protected@file@percent }
+\transparent@use{.6}
+\transparent@use{.6}
+\transparent@use{.6}
+\transparent@use{.6}
+\@writefile{toc}{\contentsline {chapter}{Lista de acrónimos}{X}{chapter*.7}\protected@file@percent }
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
@@ -214,66 +218,92 @@
 \transparent@use{.6}
 \transparent@use{.6}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.4.2}Dinámica de la FIFO Streaming y Control de Flujo (\texttt  {prog\_full})}{18}{subsection.3.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.3}Cruce de Dominios de Reloj (CDC) en \texttt  {v2.1.1}}{18}{subsection.3.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.5}La Memoria FIFO como Frontera entre Dominios de Reloj (CDC)}{18}{section.3.5}\protected@file@percent }
+\transparent@use{.6}
+\transparent@use{.6}
+\transparent@use{.6}
+\transparent@use{.6}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.1}Desacoplo de Tráficos: Ráfagas SD frente a Flujo Isócrono $I^2S$}{19}{subsection.3.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.2}Problemas de la Arquitectura Anterior: Metaestabilidad, Condición de Carrera y \textit  {Multi-Bit Skew}}{19}{subsection.3.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Arquitectura anterior con FIFO síncrona y frontera CDC insegura}}{19}{figure.caption.19}\protected@file@percent }
+\newlabel{fig:cdc_arquitectura_antigua}{{3.1}{19}{Arquitectura anterior con FIFO síncrona y frontera CDC insegura}{figure.caption.19}{}}
+\transparent@use{.6}
+\transparent@use{.6}
+\transparent@use{.6}
+\transparent@use{.6}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.3}Análisis Temporal: Por qué el Diseño Antiguo No Fallaba de Forma Evidente}{20}{subsection.3.5.3}\protected@file@percent }
+\transparent@use{.6}
+\transparent@use{.6}
+\transparent@use{.6}
+\transparent@use{.6}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.4}Arquitectura Definitiva (\texttt  {v2.1.1}): FIFO Asíncrona de Doble Reloj y Código Gray}{21}{subsection.3.5.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces Arquitectura final v2.1.1 con FIFO asíncrona de doble reloj como frontera CDC}}{21}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:cdc_arquitectura_nueva}{{3.2}{21}{Arquitectura final v2.1.1 con FIFO asíncrona de doble reloj como frontera CDC}{figure.caption.20}{}}
 \citation{philips_i2s_spec}
 \citation{nxp_i2s_um11732}
+\transparent@use{.6}
+\transparent@use{.6}
+\transparent@use{.6}
+\transparent@use{.6}
+\@writefile{toc}{\contentsline {section}{\numberline {3.6}Canal de Audio Digital y Modulación $I^2S$}{22}{section.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.1}Extractor Síncrono PCM (\texttt  {audio\_player.vhd})}{22}{subsection.3.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.2}Transmisor $I^2S$ Configurable (\texttt  {i2s\_transceiver.vhd})}{22}{subsection.3.6.2}\protected@file@percent }
 \citation{ti_tas2110_datasheet}
 \citation{nxp_i2c_specification}
-\transparent@use{.6}
-\transparent@use{.6}
-\transparent@use{.6}
-\transparent@use{.6}
-\@writefile{toc}{\contentsline {section}{\numberline {3.5}Canal de Audio Digital y Modulación $I^2S$}{19}{section.3.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.1}Extractor Síncrono PCM (\texttt  {audio\_player.vhd})}{19}{subsection.3.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.2}Transmisor $I^2S$ Configurable (\texttt  {i2s\_transceiver.vhd})}{19}{subsection.3.5.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3.5}{\ignorespaces Matriz de frecuencias \texttt  {BCLK} y \texttt  {LRCLK} sintetizables sobre \texttt  {clk\_audio} $= 147{,}464\text  { MHz}$.}}{19}{table.caption.19}\protected@file@percent }
-\newlabel{tab:matriz_i2s}{{3.5}{19}{Matriz de frecuencias \texttt {BCLK} y \texttt {LRCLK} sintetizables sobre \texttt {clk\_audio} $= 147{,}464\text { MHz}$}{table.caption.19}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.6}Controlador Maestro $I^2C$ y Amplificador TAS2110}{19}{section.3.6}\protected@file@percent }
 \citation{ti_slva689a_i2c_pullup}
+\citation{ti_slva689a_i2c_pullup}
+\transparent@use{.6}
+\transparent@use{.6}
+\transparent@use{.6}
+\transparent@use{.6}
+\@writefile{lot}{\contentsline {table}{\numberline {3.5}{\ignorespaces Matriz de frecuencias \texttt  {BCLK} y \texttt  {LRCLK} sintetizables sobre \texttt  {clk\_audio} $= 147{,}464\text  { MHz}$.}}{23}{table.caption.21}\protected@file@percent }
+\newlabel{tab:matriz_i2s}{{3.5}{23}{Matriz de frecuencias \texttt {BCLK} y \texttt {LRCLK} sintetizables sobre \texttt {clk\_audio} $= 147{,}464\text { MHz}$}{table.caption.21}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.7}Controlador Maestro $I^2C$ y Amplificador TAS2110}{23}{section.3.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.1}Análisis de Tiempo de Subida y Uso de \textit  {Push-Pull} en el Bus $I^2C$}{23}{subsection.3.7.1}\protected@file@percent }
 \citation{amd_ds181_artix7}
+\citation{xilinx_ug471_selectio}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.1}Uso de \textit  {Push-Pull} en el Bus $I^2C$}{20}{subsection.3.6.1}\protected@file@percent }
+\transparent@use{.6}
+\transparent@use{.6}
+\transparent@use{.6}
+\transparent@use{.6}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.2}Validación Inicial con el Generador de Tonos Interno (1~kHz, Página 2)}{25}{subsection.3.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.3}Secuencia de Configuración $I^2S$ (24 Registros) y Protección del Altavoz}{25}{subsection.3.7.3}\protected@file@percent }
 \citation{esquematicos_prototipo_fkr917}
 \citation{iec_60268_5}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.2}Validación Inicial con el Generador de Tonos Interno (1~kHz, Página 2)}{21}{subsection.3.6.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.3}Secuencia de Configuración $I^2S$ (24 Registros) y Protección del Altavoz}{21}{subsection.3.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.8}Controlador Serie de LEDs APA102 y Display 7 Segmentos}{26}{section.3.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.1}Topología en Cascada (\textit  {Daisy-Chain}) y Transmisión Serie}{26}{subsection.3.8.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.3}{\ignorespaces Interconexión síncrona en cascada de los 16 módulos APA102.}}{26}{figure.caption.22}\protected@file@percent }
+\newlabel{fig:esquematico_apa102}{{3.3}{26}{Interconexión síncrona en cascada de los 16 módulos APA102}{figure.caption.22}{}}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {section}{\numberline {3.7}Controlador Serie de LEDs APA102 y Display 7 Segmentos}{22}{section.3.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.1}Topología en Cascada (\textit  {Daisy-Chain}) y Transmisión Serie}{22}{subsection.3.7.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Interconexión síncrona en cascada de los 16 módulos APA102.}}{22}{figure.caption.20}\protected@file@percent }
-\newlabel{fig:esquematico_apa102}{{3.1}{22}{Interconexión síncrona en cascada de los 16 módulos APA102}{figure.caption.20}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.2}Transmisor Serie Síncrono de Dos Hilos (\texttt  {apa102\_ctrl.vhd})}{27}{subsection.3.8.2}\protected@file@percent }
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.2}Transmisor Serie Síncrono de Dos Hilos (\texttt  {apa102\_ctrl.vhd})}{23}{subsection.3.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.3}Multiplexación del Display de 7 Segmentos (\texttt  {top\_system.vhd})}{28}{subsection.3.8.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.9}Análisis Forense y Resolución de Bugs Críticos en Demo v2.0}{28}{section.3.9}\protected@file@percent }
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.3}Multiplexación del Display de 7 Segmentos (\texttt  {top\_system.vhd})}{24}{subsection.3.7.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.8}Análisis Forense y Resolución de Bugs Críticos en Demo v2.0}{24}{section.3.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.10}Mapeo de Diagnóstico y Telemetría en Hardware}{29}{section.3.10}\protected@file@percent }
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {section}{\numberline {3.9}Mapeo de Diagnóstico y Telemetría en Hardware}{25}{section.3.9}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3.6}{\ignorespaces Mapeo de diagnóstico en los 16 LEDs de la Nexys 4 DDR.}}{25}{table.caption.21}\protected@file@percent }
-\newlabel{tab:diagnostico_leds}{{3.6}{25}{Mapeo de diagnóstico en los 16 LEDs de la Nexys 4 DDR}{table.caption.21}{}}
-\transparent@use{.6}
-\transparent@use{.6}
-\transparent@use{.6}
-\transparent@use{.6}
+\@writefile{lot}{\contentsline {table}{\numberline {3.6}{\ignorespaces Mapeo de diagnóstico en los 16 LEDs de la Nexys 4 DDR.}}{30}{table.caption.23}\protected@file@percent }
+\newlabel{tab:diagnostico_leds}{{3.6}{30}{Mapeo de diagnóstico en los 16 LEDs de la Nexys 4 DDR}{table.caption.23}{}}
 \citation{xilinx_ug908_vivado}
 \citation{esquematicos_prototipo_fkr917}
 \citation{nxp_i2c_specification}
@@ -281,105 +311,105 @@
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {chapter}{\numberline {4}Experimentos y resultados}{27}{chapter.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {4}Experimentos y resultados}{31}{chapter.4}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {4.1}Montaje de Laboratorio y Validación Funcional}{27}{section.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.2}Prueba 1: Medidas Eléctricas en el Bus $I^2C$}{27}{section.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}Montaje de Laboratorio y Validación Funcional}{31}{section.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}Prueba 1: Medidas Eléctricas en el Bus $I^2C$}{31}{section.4.2}\protected@file@percent }
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Resultados experimentales en la línea SCL del bus $I^2C$}}{28}{table.caption.22}\protected@file@percent }
-\newlabel{tab:resultados_i2c}{{4.1}{28}{Resultados experimentales en la línea SCL del bus $I^2C$}{table.caption.22}{}}
-\newlabel{fig:i2c_100k_od}{{4.1a}{28}{$100\text { kHz}$, drenador abierto ($t_r = 670{,}0\text { ns}$)}{figure.caption.23}{}}
-\newlabel{sub@fig:i2c_100k_od}{{a}{28}{$100\text { kHz}$, drenador abierto ($t_r = 670{,}0\text { ns}$)}{figure.caption.23}{}}
-\newlabel{fig:i2c_100k_pp}{{4.1b}{28}{$100\text { kHz}$, \textit {Push-Pull} ($t_r = 35{,}20\text { ns}$)}{figure.caption.23}{}}
-\newlabel{sub@fig:i2c_100k_pp}{{b}{28}{$100\text { kHz}$, \textit {Push-Pull} ($t_r = 35{,}20\text { ns}$)}{figure.caption.23}{}}
-\newlabel{fig:i2c_400k_od}{{4.1c}{28}{$400\text { kHz}$, drenador abierto ($t_r = 626{,}0\text { ns}$)}{figure.caption.23}{}}
-\newlabel{sub@fig:i2c_400k_od}{{c}{28}{$400\text { kHz}$, drenador abierto ($t_r = 626{,}0\text { ns}$)}{figure.caption.23}{}}
-\newlabel{fig:i2c_400k_pp}{{4.1d}{28}{$400\text { kHz}$, \textit {Push-Pull} ($t_r = 34{,}00\text { ns}$)}{figure.caption.23}{}}
-\newlabel{sub@fig:i2c_400k_pp}{{d}{28}{$400\text { kHz}$, \textit {Push-Pull} ($t_r = 34{,}00\text { ns}$)}{figure.caption.23}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Comparativa de \texttt  {SCL} (Pmod JB pin 1) a $100\text  { kHz}$ y $400\text  { kHz}$ en drenador abierto y \textit  {Push-Pull}.}}{28}{figure.caption.23}\protected@file@percent }
-\newlabel{fig:capturas_i2c}{{4.1}{28}{Comparativa de \texttt {SCL} (Pmod JB pin 1) a $100\text { kHz}$ y $400\text { kHz}$ en drenador abierto y \textit {Push-Pull}}{figure.caption.23}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Resultados experimentales en la línea SCL del bus $I^2C$}}{32}{table.caption.24}\protected@file@percent }
+\newlabel{tab:resultados_i2c}{{4.1}{32}{Resultados experimentales en la línea SCL del bus $I^2C$}{table.caption.24}{}}
+\newlabel{fig:i2c_100k_od}{{4.1a}{32}{$100\text { kHz}$, drenador abierto ($t_r = 670{,}0\text { ns}$)}{figure.caption.25}{}}
+\newlabel{sub@fig:i2c_100k_od}{{a}{32}{$100\text { kHz}$, drenador abierto ($t_r = 670{,}0\text { ns}$)}{figure.caption.25}{}}
+\newlabel{fig:i2c_100k_pp}{{4.1b}{32}{$100\text { kHz}$, \textit {Push-Pull} ($t_r = 35{,}20\text { ns}$)}{figure.caption.25}{}}
+\newlabel{sub@fig:i2c_100k_pp}{{b}{32}{$100\text { kHz}$, \textit {Push-Pull} ($t_r = 35{,}20\text { ns}$)}{figure.caption.25}{}}
+\newlabel{fig:i2c_400k_od}{{4.1c}{32}{$400\text { kHz}$, drenador abierto ($t_r = 626{,}0\text { ns}$)}{figure.caption.25}{}}
+\newlabel{sub@fig:i2c_400k_od}{{c}{32}{$400\text { kHz}$, drenador abierto ($t_r = 626{,}0\text { ns}$)}{figure.caption.25}{}}
+\newlabel{fig:i2c_400k_pp}{{4.1d}{32}{$400\text { kHz}$, \textit {Push-Pull} ($t_r = 34{,}00\text { ns}$)}{figure.caption.25}{}}
+\newlabel{sub@fig:i2c_400k_pp}{{d}{32}{$400\text { kHz}$, \textit {Push-Pull} ($t_r = 34{,}00\text { ns}$)}{figure.caption.25}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Comparativa de \texttt  {SCL} (Pmod JB pin 1) a $100\text  { kHz}$ y $400\text  { kHz}$ en drenador abierto y \textit  {Push-Pull}.}}{32}{figure.caption.25}\protected@file@percent }
+\newlabel{fig:capturas_i2c}{{4.1}{32}{Comparativa de \texttt {SCL} (Pmod JB pin 1) a $100\text { kHz}$ y $400\text { kHz}$ en drenador abierto y \textit {Push-Pull}}{figure.caption.25}{}}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {section}{\numberline {4.3}Prueba 2: Medida Diferencial de la Etapa BTL y del Limitador \textit  {VBAT}}{29}{section.4.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces Barrido experimental de la etapa de potencia BTL del TAS2110}}{29}{table.caption.24}\protected@file@percent }
-\newlabel{tab:resultados_btl}{{4.2}{29}{Barrido experimental de la etapa de potencia BTL del TAS2110}{table.caption.24}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}Prueba 2: Medida Diferencial de la Etapa BTL y del Limitador \textit  {VBAT}}{33}{section.4.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces Barrido experimental de la etapa de potencia BTL del TAS2110}}{33}{table.caption.26}\protected@file@percent }
+\newlabel{tab:resultados_btl}{{4.2}{33}{Barrido experimental de la etapa de potencia BTL del TAS2110}{table.caption.26}{}}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\newlabel{fig:btl_0fh_sinlim}{{4.2a}{30}{\texttt {AMP\_LEVEL = 0Fh} ($8{,}43\text { V}_{\text {pk}}$) sin limitador}{figure.caption.25}{}}
-\newlabel{sub@fig:btl_0fh_sinlim}{{a}{30}{\texttt {AMP\_LEVEL = 0Fh} ($8{,}43\text { V}_{\text {pk}}$) sin limitador}{figure.caption.25}{}}
-\newlabel{fig:btl_0fh_conlim}{{4.2b}{30}{\texttt {AMP\_LEVEL = 0Fh} ($8{,}43\text { V}_{\text {pk}}$) con limitador}{figure.caption.25}{}}
-\newlabel{sub@fig:btl_0fh_conlim}{{b}{30}{\texttt {AMP\_LEVEL = 0Fh} ($8{,}43\text { V}_{\text {pk}}$) con limitador}{figure.caption.25}{}}
-\newlabel{fig:btl_14h_sinlim}{{4.2c}{30}{\texttt {AMP\_LEVEL = 14h} ($11{,}23\text { V}_{\text {pk}}$) sin limitador}{figure.caption.25}{}}
-\newlabel{sub@fig:btl_14h_sinlim}{{c}{30}{\texttt {AMP\_LEVEL = 14h} ($11{,}23\text { V}_{\text {pk}}$) sin limitador}{figure.caption.25}{}}
-\newlabel{fig:btl_14h_conlim}{{4.2d}{30}{\texttt {AMP\_LEVEL = 14h} ($11{,}23\text { V}_{\text {pk}}$) con limitador}{figure.caption.25}{}}
-\newlabel{sub@fig:btl_14h_conlim}{{d}{30}{\texttt {AMP\_LEVEL = 14h} ($11{,}23\text { V}_{\text {pk}}$) con limitador}{figure.caption.25}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Capturas diferenciales BTL (\texttt  {CH1}: \texttt  {OUT+}, \texttt  {CH2}: \texttt  {OUT-}, \texttt  {MATH}: $\text  {CH1}-\text  {CH2}$, $5\text  { V/div}$, $2\text  { ms/div}$) en \texttt  {0Fh} y \texttt  {14h} sin limitador y con el \textit  {VBAT Tracking Limiter} activado.}}{30}{figure.caption.25}\protected@file@percent }
-\newlabel{fig:capturas_btl}{{4.2}{30}{Capturas diferenciales BTL (\texttt {CH1}: \texttt {OUT+}, \texttt {CH2}: \texttt {OUT-}, \texttt {MATH}: $\text {CH1}-\text {CH2}$, $5\text { V/div}$, $2\text { ms/div}$) en \texttt {0Fh} y \texttt {14h} sin limitador y con el \textit {VBAT Tracking Limiter} activado}{figure.caption.25}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.4}Prueba 3: Caracterización de Relojes $I^2S$ (\texttt  {BCLK}/\texttt  {LRCLK})}{30}{section.4.4}\protected@file@percent }
+\newlabel{fig:btl_0fh_sinlim}{{4.2a}{34}{\texttt {AMP\_LEVEL = 0Fh} ($8{,}43\text { V}_{\text {pk}}$) sin limitador}{figure.caption.27}{}}
+\newlabel{sub@fig:btl_0fh_sinlim}{{a}{34}{\texttt {AMP\_LEVEL = 0Fh} ($8{,}43\text { V}_{\text {pk}}$) sin limitador}{figure.caption.27}{}}
+\newlabel{fig:btl_0fh_conlim}{{4.2b}{34}{\texttt {AMP\_LEVEL = 0Fh} ($8{,}43\text { V}_{\text {pk}}$) con limitador}{figure.caption.27}{}}
+\newlabel{sub@fig:btl_0fh_conlim}{{b}{34}{\texttt {AMP\_LEVEL = 0Fh} ($8{,}43\text { V}_{\text {pk}}$) con limitador}{figure.caption.27}{}}
+\newlabel{fig:btl_14h_sinlim}{{4.2c}{34}{\texttt {AMP\_LEVEL = 14h} ($11{,}23\text { V}_{\text {pk}}$) sin limitador}{figure.caption.27}{}}
+\newlabel{sub@fig:btl_14h_sinlim}{{c}{34}{\texttt {AMP\_LEVEL = 14h} ($11{,}23\text { V}_{\text {pk}}$) sin limitador}{figure.caption.27}{}}
+\newlabel{fig:btl_14h_conlim}{{4.2d}{34}{\texttt {AMP\_LEVEL = 14h} ($11{,}23\text { V}_{\text {pk}}$) con limitador}{figure.caption.27}{}}
+\newlabel{sub@fig:btl_14h_conlim}{{d}{34}{\texttt {AMP\_LEVEL = 14h} ($11{,}23\text { V}_{\text {pk}}$) con limitador}{figure.caption.27}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Capturas diferenciales BTL (\texttt  {CH1}: \texttt  {OUT+}, \texttt  {CH2}: \texttt  {OUT-}, \texttt  {MATH}: $\text  {CH1}-\text  {CH2}$, $5\text  { V/div}$, $2\text  { ms/div}$) en \texttt  {0Fh} y \texttt  {14h} sin limitador y con el \textit  {VBAT Tracking Limiter} activado.}}{34}{figure.caption.27}\protected@file@percent }
+\newlabel{fig:capturas_btl}{{4.2}{34}{Capturas diferenciales BTL (\texttt {CH1}: \texttt {OUT+}, \texttt {CH2}: \texttt {OUT-}, \texttt {MATH}: $\text {CH1}-\text {CH2}$, $5\text { V/div}$, $2\text { ms/div}$) en \texttt {0Fh} y \texttt {14h} sin limitador y con el \textit {VBAT Tracking Limiter} activado}{figure.caption.27}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}Prueba 3: Caracterización de Relojes $I^2S$ (\texttt  {BCLK}/\texttt  {LRCLK})}{34}{section.4.4}\protected@file@percent }
 \citation{philips_i2s_spec}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{lot}{\contentsline {table}{\numberline {4.3}{\ignorespaces Caracterización de las siete frecuencias de BCLK sintetizadas}}{31}{table.caption.26}\protected@file@percent }
-\newlabel{tab:resultados_i2s}{{4.3}{31}{Caracterización de las siete frecuencias de BCLK sintetizadas}{table.caption.26}{}}
-\newlabel{fig:i2s_bclk1}{{4.3a}{31}{\texttt {BCLK} $= 3{,}072\text { MHz}$}{figure.caption.27}{}}
-\newlabel{sub@fig:i2s_bclk1}{{a}{31}{\texttt {BCLK} $= 3{,}072\text { MHz}$}{figure.caption.27}{}}
-\newlabel{fig:i2s_bclk4}{{4.3b}{31}{\texttt {BCLK} $= 9{,}225\text { MHz}$}{figure.caption.27}{}}
-\newlabel{sub@fig:i2s_bclk4}{{b}{31}{\texttt {BCLK} $= 9{,}225\text { MHz}$}{figure.caption.27}{}}
-\newlabel{fig:i2s_bclk7}{{4.3c}{31}{\texttt {BCLK} $= 24{,}39\text { MHz}$}{figure.caption.27}{}}
-\newlabel{sub@fig:i2s_bclk7}{{c}{31}{\texttt {BCLK} $= 24{,}39\text { MHz}$}{figure.caption.27}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Capturas de \texttt  {LRCLK} (\texttt  {CH1}) y \texttt  {BCLK} (\texttt  {CH2}) para $3{,}072$, $9{,}216$ y $24{,}576\text  { MHz}$. En todos los casos \texttt  {LRCLK} conmuta en el flanco de bajada de \texttt  {BCLK}.}}{31}{figure.caption.27}\protected@file@percent }
-\newlabel{fig:capturas_i2s}{{4.3}{31}{Capturas de \texttt {LRCLK} (\texttt {CH1}) y \texttt {BCLK} (\texttt {CH2}) para $3{,}072$, $9{,}216$ y $24{,}576\text { MHz}$. En todos los casos \texttt {LRCLK} conmuta en el flanco de bajada de \texttt {BCLK}}{figure.caption.27}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.5}Resultados de Implementación en FPGA (Vivado 2025.1)}{31}{section.4.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.1}Ocupación de Recursos}{31}{subsection.4.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.3}{\ignorespaces Caracterización de las siete frecuencias de BCLK sintetizadas}}{35}{table.caption.28}\protected@file@percent }
+\newlabel{tab:resultados_i2s}{{4.3}{35}{Caracterización de las siete frecuencias de BCLK sintetizadas}{table.caption.28}{}}
+\newlabel{fig:i2s_bclk1}{{4.3a}{35}{\texttt {BCLK} $= 3{,}072\text { MHz}$}{figure.caption.29}{}}
+\newlabel{sub@fig:i2s_bclk1}{{a}{35}{\texttt {BCLK} $= 3{,}072\text { MHz}$}{figure.caption.29}{}}
+\newlabel{fig:i2s_bclk4}{{4.3b}{35}{\texttt {BCLK} $= 9{,}225\text { MHz}$}{figure.caption.29}{}}
+\newlabel{sub@fig:i2s_bclk4}{{b}{35}{\texttt {BCLK} $= 9{,}225\text { MHz}$}{figure.caption.29}{}}
+\newlabel{fig:i2s_bclk7}{{4.3c}{35}{\texttt {BCLK} $= 24{,}39\text { MHz}$}{figure.caption.29}{}}
+\newlabel{sub@fig:i2s_bclk7}{{c}{35}{\texttt {BCLK} $= 24{,}39\text { MHz}$}{figure.caption.29}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Capturas de \texttt  {LRCLK} (\texttt  {CH1}) y \texttt  {BCLK} (\texttt  {CH2}) para $3{,}072$, $9{,}216$ y $24{,}576\text  { MHz}$. En todos los casos \texttt  {LRCLK} conmuta en el flanco de bajada de \texttt  {BCLK}.}}{35}{figure.caption.29}\protected@file@percent }
+\newlabel{fig:capturas_i2s}{{4.3}{35}{Capturas de \texttt {LRCLK} (\texttt {CH1}) y \texttt {BCLK} (\texttt {CH2}) para $3{,}072$, $9{,}216$ y $24{,}576\text { MHz}$. En todos los casos \texttt {LRCLK} conmuta en el flanco de bajada de \texttt {BCLK}}{figure.caption.29}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.5}Resultados de Implementación en FPGA (Vivado 2025.1)}{35}{section.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.1}Ocupación de Recursos}{35}{subsection.4.5.1}\protected@file@percent }
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{lot}{\contentsline {table}{\numberline {4.4}{\ignorespaces Evolución de recursos implementados en Xilinx Artix-7 \texttt  {XC7A100T} (Vivado 2025.1).}}{32}{table.caption.28}\protected@file@percent }
-\newlabel{tab:recursos_fpga}{{4.4}{32}{Evolución de recursos implementados en Xilinx Artix-7 \texttt {XC7A100T} (Vivado 2025.1)}{table.caption.28}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.2}Análisis Temporal Estático (STA)}{32}{subsection.4.5.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4.5}{\ignorespaces Resumen del análisis temporal estático (\textit  {post-route}) en \texttt  {v2.1 / v2.1.1*}.}}{32}{table.caption.29}\protected@file@percent }
-\newlabel{tab:timing_fpga}{{4.5}{32}{Resumen del análisis temporal estático (\textit {post-route}) en \texttt {v2.1 / v2.1.1*}}{table.caption.29}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.3}Estimación de Potencia en Chip}{32}{subsection.4.5.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.4}{\ignorespaces Evolución de recursos implementados en Xilinx Artix-7 \texttt  {XC7A100T} (Vivado 2025.1).}}{36}{table.caption.30}\protected@file@percent }
+\newlabel{tab:recursos_fpga}{{4.4}{36}{Evolución de recursos implementados en Xilinx Artix-7 \texttt {XC7A100T} (Vivado 2025.1)}{table.caption.30}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.2}Análisis Temporal Estático (STA)}{36}{subsection.4.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.5}{\ignorespaces Resumen del análisis temporal estático (\textit  {post-route}) en \texttt  {v2.1 / v2.1.1*}.}}{36}{table.caption.31}\protected@file@percent }
+\newlabel{tab:timing_fpga}{{4.5}{36}{Resumen del análisis temporal estático (\textit {post-route}) en \texttt {v2.1 / v2.1.1*}}{table.caption.31}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.3}Estimación de Potencia en Chip}{36}{subsection.4.5.3}\protected@file@percent }
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{lot}{\contentsline {table}{\numberline {4.6}{\ignorespaces Desglose de potencia en chip estimado en Vivado 2025.1}}{33}{table.caption.30}\protected@file@percent }
-\newlabel{tab:potencia_fpga}{{4.6}{33}{Desglose de potencia en chip estimado en Vivado 2025.1}{table.caption.30}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.6}{\ignorespaces Desglose de potencia en chip estimado en Vivado 2025.1}}{37}{table.caption.32}\protected@file@percent }
+\newlabel{tab:potencia_fpga}{{4.6}{37}{Desglose de potencia en chip estimado en Vivado 2025.1}{table.caption.32}{}}
 \citation{nxp_i2c_specification}
 \citation{ti_slva689a_i2c_pullup}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {chapter}{\numberline {5}Discusión}{34}{chapter.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {5}Discusión}{38}{chapter.5}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {5.1}Cumplimiento de los Objetivos Planteados}{34}{section.5.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces Balance de cumplimiento respecto a los objetivos específicos del TFM.}}{34}{table.caption.31}\protected@file@percent }
-\newlabel{tab:evaluacion_objetivos}{{5.1}{34}{Balance de cumplimiento respecto a los objetivos específicos del TFM}{table.caption.31}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.2}Ventajas, Inconvenientes y Compromisos del Diseño}{34}{section.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.1}Bus $I^2C$ en \textit  {Push-Pull} frente a Drenador Abierto}{34}{subsection.5.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}Cumplimiento de los Objetivos Planteados}{38}{section.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces Balance de cumplimiento respecto a los objetivos específicos del TFM.}}{38}{table.caption.33}\protected@file@percent }
+\newlabel{tab:evaluacion_objetivos}{{5.1}{38}{Balance de cumplimiento respecto a los objetivos específicos del TFM}{table.caption.33}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.2}Ventajas, Inconvenientes y Compromisos del Diseño}{38}{section.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.1}Bus $I^2C$ en \textit  {Push-Pull} frente a Drenador Abierto}{38}{subsection.5.2.1}\protected@file@percent }
 \citation{shin2021_reducing_ssd_latency}
 \citation{iec_60268_5}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.2}MicroSD\slash  FAT32 frente a Audio en BRAM}{35}{subsection.5.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.3}Potencia BTL, Límites Térmicos y Limitador \textit  {VBAT}}{35}{subsection.5.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.3}Limitaciones Detectadas}{35}{section.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.2}MicroSD\slash  FAT32 frente a Audio en BRAM}{39}{subsection.5.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.3}Potencia BTL, Límites Térmicos y Limitador \textit  {VBAT}}{39}{subsection.5.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.3}Limitaciones Detectadas}{39}{section.5.3}\protected@file@percent }
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
@@ -388,11 +418,11 @@
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {chapter}{\numberline {6}Conclusiones y líneas futuras}{37}{chapter.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {6}Conclusiones y líneas futuras}{41}{chapter.6}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {6.1}Conclusiones}{37}{section.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6.2}Líneas futuras}{37}{section.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.1}Conclusiones}{41}{section.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.2}Líneas futuras}{41}{section.6.2}\protected@file@percent }
 \citation{*}
 \bibstyle{unsrt}
 \bibdata{biblio}
@@ -412,7 +442,7 @@
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {chapter}{Bibliograf\'{\i }a}{38}{chapter*.32}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{Bibliograf\'{\i }a}{42}{chapter*.34}\protected@file@percent }
 \bibcite{sandisk_sd_manual}{13}
 \bibcite{shin2021_reducing_ssd_latency}{14}
 \bibcite{esquematicos_prototipo_fkr917}{15}
@@ -430,14 +460,14 @@
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {chapter}{Anexo A: Aspectos éticos, económicos, sociales y ambientales}{41}{chapter*.33}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{Anexo A: Aspectos éticos, económicos, sociales y ambientales}{45}{chapter*.35}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
 \transparent@use{.6}
-\@writefile{toc}{\contentsline {chapter}{Anexo B: Presupuesto económico}{42}{chapter*.34}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{Anexo B: Presupuesto económico}{46}{chapter*.36}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\gdef \@abspage@last{56}
+\gdef \@abspage@last{61}
